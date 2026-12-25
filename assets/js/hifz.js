@@ -1,0 +1,434 @@
+/* ===== «آية ونور»: قسم الحفظ (ورد، تكرار، وصل، فراغات، تسميع) ===== */
+(function () {
+  'use strict';
+  const A = window.AY;
+  if (!A) return;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const { read, write, esc, state } = A;
+  const toAr = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  const KEY = 'mushaf.hifz';
+  const H = Object.assign({ s: 1, from: 1, to: 7, items: {} }, read(KEY, {}) || {});
+  const save = () => write(KEY, H);
+  const DAY = 86400000;
+  const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
+  const IVL = [1, 2, 4, 8, 16, 32];
+
+  let AY = null;
+  async function ayat() {
+    if (AY) return AY;
+    try {
+      const arr = await (await fetch('data/ayat.json')).json();
+      AY = new Map();
+      arr.forEach(([s, a, p, t]) => AY.set(s + ':' + a, { s, a, p, t }));
+    } catch (e) { AY = new Map(); }
+    return AY;
+  }
+  const atxt = k => (AY && AY.get(k) ? AY.get(k).t : '');
+  const sname = s => (state.meta && state.meta.surahs[s - 1] ? state.meta.surahs[s - 1].short : '');
+  const keys = () => { const o = []; for (let a = H.from; a <= H.to; a++) o.push(H.s + ':' + a); return o; };
+  const itemOf = k => H.items[k] || null;
+  const stateOf = it => !it ? 'new' : (it.r < 1 ? 'new' : (it.r < 3 ? 'rev' : 'ok'));
+  const due = () => { const d = dayNum(); return keys().filter(k => { const it = H.items[k]; return it && it.d <= d; }); };
+  function counts() {
+    let n = 0, r = 0, ok = 0;
+    keys().forEach(k => { const s = stateOf(itemOf(k)); if (s === 'ok') ok++; else if (s === 'rev') r++; else n++; });
+    return { n, r, ok, total: keys().length };
+  }
+  function mark(k, ok) {
+    const it = H.items[k] || { r: 0, d: dayNum() };
+    if (ok) { it.r = Math.min(6, (it.r || 0) + 1); it.d = dayNum() + IVL[Math.min(it.r, IVL.length - 1)]; }
+    else { it.r = Math.max(0, (it.r || 0) - 1); it.d = dayNum(); }
+    it.l = dayNum();
+    H.items[k] = it;
+    save();
+  }
+
+  /* ---------- الصوت ---------- */
+  const DIR = 'Husary_128kbps';
+  const pad3 = n => String(n).padStart(3, '0');
+  const AU = new Audio();
+  AU.preload = 'auto';
+  let AULeft = 0, AUOnEnd = null;
+  AU.addEventListener('ended', () => {
+    if (AULeft > 1) { AULeft--; AU.currentTime = 0; AU.play().catch(() => {}); return; }
+    AULeft = 0;
+    if (AUOnEnd) { const f = AUOnEnd; AUOnEnd = null; f(); }
+  });
+  function playKey(k, times, onEnd) {
+    const [s, a] = k.split(':').map(Number);
+    const ra = $('#readerAudio'); if (ra) ra.pause();
+    AULeft = times || 1;
+    AUOnEnd = onEnd || null;
+    AU.src = `https://everyayah.com/data/${DIR}/${pad3(s)}${pad3(a)}.mp3`;
+    AU.play().catch(() => { AULeft = 0; if (AUOnEnd) { const f = AUOnEnd; AUOnEnd = null; f(); } });
+  }
+
+  /* ---------- العرض ---------- */
+  let view = 'ward';
+  let rev = null;       // مراجعة: {list, i}
+  let rep = { k: null, n: 5, done: false };
+  let join = null;      // {k, opts, picked}
+  let blank = null;     // {k, words, blanks, picks, opts}
+  let rec = null;       // {k, url, recorder, chunks, state}
+
+  function head(html) { return html; }
+
+  function render() {
+    const b = $('#hzBody');
+    if (!b) return;
+    if (view === 'ward') b.innerHTML = viewWard();
+    else if (view === 'repeat') b.innerHTML = viewRepeat();
+    else if (view === 'join') b.innerHTML = viewJoin();
+    else if (view === 'blank') b.innerHTML = viewBlank();
+    else b.innerHTML = viewRecite();
+    $$('#hzTabs button').forEach(x => x.classList.toggle('on', x.dataset.hz === view));
+  }
+
+  function viewWard() {
+    const c = counts();
+    const pct = c.total ? Math.round(c.ok / c.total * 100) : 0;
+    if (rev) {
+      const k = rev.list[rev.i];
+      const s = +k.split(':')[0], a = +k.split(':')[1];
+      const it = itemOf(k);
+      return `<div class="hz-card">
+        <div class="hz-ref">${esc(sname(s))} · الآية ${toAr(a)}</div>
+        <div class="hz-ayah">${esc(atxt(k))}</div>
+        <div class="hz-row">
+          <button class="hz-btn" data-act="play" data-k="${k}" type="button">تلاوة</button>
+          <button class="hz-btn" data-act="hideword" data-k="${k}" type="button">كلمة كلمة</button>
+        </div>
+        <div class="hz-prog"><i style="width:${Math.round((rev.i + 1) / rev.list.length * 100)}%"></i></div>
+        <div class="hz-meta">${toAr(rev.i + 1)} من ${toAr(rev.list.length)} · ${it ? toAr(it.r) + ' مراجعة' : 'جديد'}</div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="good" type="button">حفظتها</button>
+          <button class="hz-again" data-act="again" type="button">أعيدها</button>
+        </div>
+        <button class="hz-link" data-act="openmushaf" data-k="${k}" type="button">افتحها في المصحف</button>
+      </div>`;
+    }
+    return `<div class="hz-card">
+        <div class="hz-h">ورد الحفظ</div>
+        <div class="hz-seg">
+          <select id="hzSurah">${state.meta.surahs.map(s => `<option value="${s.n}"${s.n === H.s ? ' selected' : ''}>${s.n}. ${esc(s.short)}</option>`).join('')}</select>
+          <input id="hzFrom" type="number" min="1" value="${H.from}" aria-label="من آية">
+          <input id="hzTo" type="number" min="1" value="${H.to}" aria-label="إلى آية">
+          <button class="hz-btn gold" data-act="saverange" type="button">حفظ الورد</button>
+        </div>
+        <div class="hz-bars">
+          <div class="hz-bar"><span class="n"></span><b>${toAr(c.n)}</b><i>جديد</i></div>
+          <div class="hz-bar"><span class="r"></span><b>${toAr(c.r)}</b><i>مراجعة</i></div>
+          <div class="hz-bar"><span class="o"></span><b>${toAr(c.ok)}</b><i>متقن</i></div>
+        </div>
+        <div class="hz-prog"><i style="width:${pct}%"></i></div>
+        <div class="hz-meta">${toAr(c.ok)} من ${toAr(c.total)} متقن · ${toAr(due().length)} للمراجعة النهاردة</div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="review" type="button">مراجعة النهاردة</button>
+          <button class="hz-again" data-act="reviewall" type="button">كل الورد</button>
+        </div>
+      </div>
+      <div class="hz-hint">نظام المراجعة: الآية ترجع بعد يوم، ثم يومين، ثم ٤، ٨، ١٦، ٣٢ يوم. لما تثبت ٣ مراجعات تتحول «متقن».</div>`;
+  }
+
+  function pickKeys() { return keys().filter(k => atxt(k)); }
+
+  function viewRepeat() {
+    const ks = pickKeys();
+    const k = rep.k || ks[0] || '1:1';
+    return `<div class="hz-card">
+      <div class="hz-h">تكرار الحفظ</div>
+      <div class="hz-seg">
+        <select id="hzRepAyah">${ks.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${esc(sname(+x.split(':')[0]))} · ${toAr(+x.split(':')[1])}</option>`).join('')}</select>
+      </div>
+      <div class="hz-ayah small">${esc(atxt(k))}</div>
+      <div class="hz-chips" id="hzRepN">
+        ${[5, 10, 20].map(n => `<button data-n="${n}" class="${rep.n === n ? 'on' : ''}" type="button">${toAr(n)} مرات</button>`).join('')}
+      </div>
+      <div class="hz-row">
+        <button class="hz-ok" data-act="repplay" type="button">شغّل التكرار</button>
+        <button class="hz-again" data-act="rephide" type="button">اختبرها من الذاكرة</button>
+      </div>
+      <div class="hz-meta" id="hzRepInfo">${rep.done ? 'خلص التكرار، جرب تقولها لوحدك.' : 'التلاوة بصوت الشيخ الحصري، والتكرار قبل الإخفاء.'}</div>
+    </div>`;
+  }
+
+  function viewJoin() {
+    if (!join) return `<div class="hz-card"><div class="hz-h">وصل الآيات</div>
+      <div class="hz-meta">اختبر حفظك: نشوف أول آية، واختار اللي بعدها.</div>
+      <button class="hz-ok" data-act="joinnew" type="button">ابدأ الاختبار</button></div>`;
+    const [s, a] = join.base.split(':').map(Number);
+    const opts = join.opts.map(k => {
+      const cls = join.picked ? (k === join.k ? 'ok' : (k === join.picked ? 'bad' : '')) : '';
+      return `<button class="hz-opt ${cls}" data-opt="${k}" type="button">${esc(atxt(k))}</button>`;
+    }).join('');
+    return `<div class="hz-card">
+      <div class="hz-ref">${esc(sname(s))} · الآية ${toAr(a)}</div>
+      <div class="hz-ayah">${esc(atxt(join.base))}</div>
+      <div class="hz-q">إيه الآية اللي بعدها؟</div>
+      <div class="hz-opts">${opts}</div>
+      ${join.picked ? `<div class="hz-res ${join.picked === join.k ? 'ok' : 'bad'}">${join.picked === join.k ? 'صح، كمل كده' : 'الآية الصح: ' + esc(atxt(join.k))}</div>` : ''}
+      <div class="hz-row">
+        <button class="hz-ok" data-act="joinnew" type="button">سؤال تاني</button>
+        <button class="hz-again" data-act="joinplay" type="button">اسمع التلاوة</button>
+      </div>
+    </div>`;
+  }
+
+  function viewBlank() {
+    if (!blank) return `<div class="hz-card"><div class="hz-h">ملء الفراغات</div>
+      <div class="hz-meta">كلمات ناقصة تختارها من القايمة.</div>
+      <button class="hz-ok" data-act="blanknew" type="button">ابدأ</button></div>`;
+    const parts = blank.pieces.map((p, i) => p.blank
+      ? `<span class="hz-gap${p.filled ? ' filled' : ''}">${p.filled ? esc(p.filled) : '…'}</span>` : esc(p.text)).join(' ');
+    const opts = blank.opts.map(w => {
+      const used = blank.pieces.some(p => p.blank && p.filled === w);
+      return `<button class="hz-word${used ? ' used' : ''}" data-w="${esc(w)}" type="button">${esc(w)}</button>`;
+    }).join('');
+    const doneAll = blank.pieces.every(p => !p.blank || p.filled);
+    return `<div class="hz-card">
+      <div class="hz-ref">${esc(sname(+blank.k.split(':')[0]))} · الآية ${toAr(+blank.k.split(':')[1])}</div>
+      <div class="hz-ayah">${parts}</div>
+      <div class="hz-words">${opts}</div>
+      ${doneAll ? `<div class="hz-res ${blank.correct ? 'ok' : 'bad'}">${blank.correct ? 'تمام، الآية كاملة صح' : 'فيه كلمة غلط، جرب تاني'}</div>` : ''}
+      <div class="hz-row">
+        <button class="hz-ok" data-act="blankcheck" type="button">تحقق</button>
+        <button class="hz-again" data-act="blanknew" type="button">آية تانية</button>
+      </div>
+    </div>`;
+  }
+
+  function viewRecite() {
+    const ks = pickKeys();
+    const k = (rec && rec.k) || ks[0] || '1:1';
+    const st = rec ? rec.state : 'idle';
+    return `<div class="hz-card">
+      <div class="hz-h">تسميع بصوتك</div>
+      <div class="hz-seg"><select id="hzRecAyah">${ks.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${esc(sname(+x.split(':')[0]))} · ${toAr(+x.split(':')[1])}</option>`).join('')}</select></div>
+      <div class="hz-ayah small">${esc(atxt(k))}</div>
+      <div class="hz-row">
+        <button class="hz-btn" data-act="recplay" type="button">تلاوة القارئ</button>
+        <button class="hz-ok" data-act="recstart" type="button">${st === 'rec' ? 'بيتسجل… إيقاف' : 'سجّل صوتك'}</button>
+      </div>
+      ${rec && rec.url ? `<audio id="hzRecAudio" controls src="${rec.url}" style="width:100%;margin-top:10px"></audio>` : ''}
+      <div class="hz-meta">${st === 'rec' ? 'بيتسجل دلوقتي، اقفل وانت خلصت.' : (rec && rec.url ? 'اسمع تسجيلك وقارنه بتلاوة القارئ.' : 'اسمع القارئ الأول، بعدين سجّل تسميعك وقارن.')}</div>
+    </div>`;
+  }
+
+  /* ---------- أفعال ---------- */
+  async function open() {
+    await ayat();
+    if (!state.meta) return;
+    render();
+    A.openSheet('hifzSheet');
+  }
+
+  function newJoin() {
+    const ks = pickKeys();
+    if (!ks.length) return;
+    const pool = ks.filter(k => { const [s, a] = k.split(':').map(Number); const su = state.meta.surahs[s - 1]; return a < su.ayahs; });
+    const base = (pool.length ? pool : ks)[Math.floor(Math.random() * (pool.length ? pool.length : ks.length))];
+    const [s, a] = base.split(':').map(Number);
+    const right = s + ':' + (a + 1);
+    const opts = [right];
+    const su = state.meta.surahs[s - 1];
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 60) {
+      let cand;
+      if (Math.random() < 0.6) {
+        const off = 2 + Math.floor(Math.random() * 6);
+        cand = s + ':' + Math.max(1, Math.min(su.ayahs, a + (Math.random() < 0.5 ? off : -off)));
+      } else {
+        const ss = 1 + Math.floor(Math.random() * 114);
+        const aa = 1 + Math.floor(Math.random() * state.meta.surahs[ss - 1].ayahs);
+        cand = ss + ':' + aa;
+      }
+      if (opts.indexOf(cand) === -1 && cand !== base && atxt(cand)) opts.push(cand);
+    }
+    join = { k: right, opts: opts.sort(() => Math.random() - 0.5), picked: null, base };
+    render();
+  }
+
+  function newBlank() {
+    const ks = pickKeys();
+    if (!ks.length) return;
+    const k = ks[Math.floor(Math.random() * ks.length)];
+    const words = atxt(k).split(' ').filter(Boolean);
+    const idx = [];
+    let guard = 0;
+    while (idx.length < Math.min(3, Math.max(1, Math.floor(words.length / 4))) && guard++ < 40) {
+      const i = Math.floor(Math.random() * words.length);
+      if (words[i].replace(/[^\u0621-\u064A]/g, '').length > 2 && idx.indexOf(i) === -1) idx.push(i);
+    }
+    idx.sort((x, y) => x - y);
+    const pieces = words.map((w, i) => idx.indexOf(i) !== -1 ? { blank: true, sol: w, filled: null } : { text: w });
+    const pool = [];
+    for (let g = 0; g < 40 && pool.length < 6; g++) {
+      const kk = ks[Math.floor(Math.random() * ks.length)];
+      const ws = atxt(kk).split(' ');
+      const w = ws[Math.floor(Math.random() * ws.length)];
+      if (w && w.replace(/[^\u0621-\u064A]/g, '').length > 2 && pool.indexOf(w) === -1) pool.push(w);
+    }
+    const opts = idx.map(i => words[i]).concat(pool).sort(() => Math.random() - 0.5);
+    blank = { k, pieces, opts, correct: false };
+    render();
+  }
+
+  async function recStart() {
+    if (rec && rec.state === 'rec' && rec.recorder) { rec.recorder.stop(); rec.state = 'done'; return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
+        if (rec && rec.url) URL.revokeObjectURL(rec.url);
+        rec.url = URL.createObjectURL(blob);
+        rec.state = 'done';
+        render();
+      };
+      rec = { k: ($('#hzRecAyah') || {}).value || (rec ? rec.k : '1:1'), url: rec ? rec.url : null, state: 'rec', recorder };
+      recorder.start();
+      render();
+    } catch (e) {
+      const m = $('#hzBody');
+      if (m) m.insertAdjacentHTML('afterbegin', '<div class="hz-res bad">محتاج إذن الميكروفون عشان تسجل.</div>');
+    }
+  }
+
+  /* ---------- الأحداث ---------- */
+  const tabs = $('#hzTabs');
+  if (tabs) tabs.addEventListener('click', e => {
+    const b = e.target.closest('[data-hz]'); if (!b) return;
+    view = b.dataset.hz;
+    rev = null;
+    render();
+  });
+  const close = $('#hifzClose');
+  if (close) close.addEventListener('click', () => A.closeSheet());
+  const tab = $('#tabbar');
+  if (tab) tab.addEventListener('click', e => { if (e.target.closest('[data-nav="hifz"]')) open(); });
+
+  const body = $('#hzBody');
+  if (body) body.addEventListener('change', e => {
+    if (e.target.id === 'hzRepAyah') { rep.k = e.target.value; rep.done = false; render(); }
+    if (e.target.id === 'hzRecAyah') { if (rec && rec.url) URL.revokeObjectURL(rec.url); rec = { k: e.target.value, url: null, state: 'idle' }; render(); }
+  });
+  if (body) body.addEventListener('click', async e => {
+    const n = e.target.closest('[data-n]');
+    if (n && e.target.closest('#hzRepN')) { rep.n = parseInt(n.dataset.n, 10); render(); return; }
+    const o = e.target.closest('[data-opt]');
+    if (o && join) { join.picked = o.dataset.opt; render(); return; }
+    const w = e.target.closest('[data-w]');
+    if (w && blank) {
+      const next = blank.pieces.find(p => p.blank && !p.filled);
+      if (next) { next.filled = w.dataset.w; render(); }
+      return;
+    }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, k = b.dataset.k;
+    if (act === 'saverange') {
+      const s = parseInt($('#hzSurah').value, 10);
+      let f = parseInt($('#hzFrom').value, 10) || 1;
+      let t = parseInt($('#hzTo').value, 10) || f;
+      const max = state.meta.surahs[s - 1].ayahs;
+      f = Math.max(1, Math.min(max, f)); t = Math.max(f, Math.min(max, t));
+      H.s = s; H.from = f; H.to = t;
+      save(); render(); return;
+    }
+    if (act === 'review' || act === 'reviewall') {
+      await ayat();
+      const list = act === 'review' ? due() : pickKeys();
+      if (!list.length) { alert('مفيش آيات مستحقة النهاردة. كل الورد متأجل.'); return; }
+      rev = { list, i: 0 }; render(); return;
+    }
+    if (act === 'good') { mark(rev.list[rev.i], true); nextRev(); return; }
+    if (act === 'again') { mark(rev.list[rev.i], false); nextRev(); return; }
+    if (act === 'play') { playKey(k, 1); return; }
+    if (act === 'hideword') {
+      A.closeSheet();
+      const [s, a] = k.split(':').map(Number);
+      const pg = (AY.get(k) || {}).p;
+      if (pg) await A.loadPage(pg);
+      setTimeout(() => {
+        const el = document.querySelector('#mushafInner [data-v="' + k + '"]');
+        if (el) { el.classList.add('hl'); }
+        const hb = document.querySelector('#abHide'); if (hb && document.documentElement.dataset.hide !== 'on') hb.click();
+      }, 500);
+      return;
+    }
+    if (act === 'openmushaf') {
+      A.closeSheet();
+      const pg = (AY.get(k) || {}).p;
+      if (pg) { await A.loadPage(pg); setTimeout(() => { A.highlight(k); }, 400); }
+      return;
+    }
+    if (act === 'repplay') {
+      const kk = $('#hzRepAyah') ? $('#hzRepAyah').value : rep.k;
+      rep.k = kk; rep.done = false;
+      playKey(kk, rep.n, () => { rep.done = true; render(); });
+      const inf = $('#hzRepInfo'); if (inf) inf.textContent = 'بيتكرر ' + toAr(rep.n) + ' مرات…';
+      return;
+    }
+    if (act === 'rephide') {
+      const kk = ($('#hzRepAyah') || {}).value || rep.k;
+      rep.k = kk;
+      A.closeSheet();
+      const pg = (AY.get(kk) || {}).p;
+      if (pg) await A.loadPage(pg);
+      setTimeout(() => {
+        const el = document.querySelector('#mushafInner [data-v="' + kk + '"]');
+        if (el) el.classList.add('hl');
+        const hb = document.querySelector('#abHide');
+        if (hb && document.documentElement.dataset.hide !== 'on') hb.click();
+        playKey(kk, 1);
+      }, 500);
+      return;
+    }
+    if (act === 'joinnew') { await ayat(); newJoin(); return; }
+    if (act === 'joinplay') { if (join) playKey(join.k, 1); return; }
+    if (act === 'blanknew') { await ayat(); newBlank(); return; }
+    if (act === 'blankcheck') {
+      if (!blank) return;
+      blank.correct = blank.pieces.every(p => !p.blank || p.filled === p.sol);
+      render(); return;
+    }
+    if (act === 'recplay') {
+      const kk = ($('#hzRecAyah') || {}).value || (rec ? rec.k : '1:1');
+      playKey(kk, 1); return;
+    }
+    if (act === 'recstart') { await recStart(); return; }
+  });
+
+  function nextRev() {
+    rev.i++;
+    if (rev.i >= rev.list.length) { rev = null; render(); return; }
+    render();
+  }
+
+  /* ---------- تنبيه ورد الحفظ ---------- */
+  const prevNotifs = A.openNotifs;
+  A.openNotifs = function () {
+    if (prevNotifs) prevNotifs();
+    const nb = $('#notifBody');
+    if (!nb) return;
+    const n = due().length;
+    const rows = Array.from(nb.querySelectorAll('.notif-item'));
+    const row = rows.find(r => r.dataset.act === 'mem') || rows.find(r => /ورد الحفظ/.test(r.textContent));
+    if (row) {
+      row.dataset.act = 'hifz';
+      const sp = row.querySelector('.notif-txt span');
+      if (sp) sp.textContent = n ? toAr(n) + ' آية مستحقة للمراجعة' : 'مفيش آيات مستحقة النهاردة';
+    }
+  };
+  const nbody = $('#notifBody');
+  if (nbody) nbody.addEventListener('click', e => {
+    const b = e.target.closest('[data-act="hifz"]');
+    if (b) setTimeout(open, 280);
+  });
+
+  Object.assign(window.AY, { openHifz: open });
+  ayat();
+})();

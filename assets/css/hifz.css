@@ -1,0 +1,46 @@
+/* ===== قسم الحفظ ===== */
+.hz-tabs{display:flex;gap:6px;padding:2px 4px 10px;overflow-x:auto;flex:none}
+.hz-tabs button{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(138,106,47,.26);
+  background:#f7efdc;color:#6d4f1c;font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:700}
+.hz-tabs button.on{background:#8a6a2f;color:#fdf7e9;border-color:#8a6a2f}
+.hz-card{background:#fdf7e9;border:1px solid rgba(138,106,47,.22);border-radius:16px;padding:12px;margin-bottom:12px;
+  font-family:'Plex Ar',sans-serif;word-spacing:normal}
+.hz-h{font-size:13px;font-weight:700;color:#3b2c10;margin-bottom:8px}
+.hz-ref{font-size:11.5px;color:#8a6a2f;font-weight:700;margin-bottom:6px}
+.hz-ayah{font-family:'Hafs','Amiri Quran',serif;font-size:19px;line-height:2.05;color:#2f2411;text-align:center;
+  padding:6px 2px 10px;word-spacing:normal}
+.hz-ayah.small{font-size:17px;line-height:1.95;text-align:right;padding:4px 2px 8px}
+.hz-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hz-seg select{flex:1;min-width:120px;height:32px;border-radius:10px;border:1px solid rgba(138,106,47,.28);background:#fff;color:#2f2411;font-family:'Plex Ar',sans-serif;font-size:12px;padding:0 6px}
+.hz-seg input{width:62px;height:32px;border-radius:10px;border:1px solid rgba(138,106,47,.28);background:#fff;color:#2f2411;font-family:'Plex Ar',sans-serif;font-size:12px;text-align:center}
+.hz-bars{display:flex;gap:6px;margin-bottom:10px}
+.hz-bar{flex:1;background:#f4ead2;border-radius:12px;padding:8px 6px;text-align:center}
+.hz-bar b{display:block;font-size:16px;color:#3b2c10}
+.hz-bar i{display:block;font-size:10px;color:#8a6a2f;font-style:normal;margin-top:2px}
+.hz-prog{height:6px;border-radius:999px;background:rgba(138,106,47,.18);overflow:hidden;margin:8px 0 6px}
+.hz-prog i{display:block;height:100%;background:#8a6a2f;border-radius:999px;transition:width .3s}
+.hz-meta{font-size:11px;color:#8a6a2f;margin-bottom:10px}
+.hz-row{display:flex;gap:8px;margin-top:6px}
+.hz-btn,.hz-ok,.hz-again{flex:1;height:38px;border-radius:12px;font-family:'Plex Ar',sans-serif;font-size:12.5px;font-weight:700;border:1px solid rgba(138,106,47,.3);background:#f3e9d2;color:#5a4213}
+.hz-ok{background:#8a6a2f;color:#fdf7e9;border-color:#8a6a2f}
+.hz-btn.gold{background:#8a6a2f;color:#fdf7e9;border-color:#8a6a2f;flex:none;padding:0 12px}
+.hz-link{width:100%;margin-top:8px;height:32px;border-radius:10px;border:1px dashed rgba(138,106,47,.4);background:none;color:#6d4f1c;font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:700}
+.hz-chips{display:flex;gap:6px;margin-bottom:10px}
+.hz-chips button{flex:1;height:32px;border-radius:999px;border:1px solid rgba(138,106,47,.26);background:#f7efdc;color:#6d4f1c;font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:700}
+.hz-chips button.on{background:#8a6a2f;color:#fdf7e9;border-color:#8a6a2f}
+.hz-q{font-size:12px;color:#3b2c10;font-weight:700;margin:4px 0 8px}
+.hz-opts{display:flex;flex-direction:column;gap:7px}
+.hz-opt{width:100%;text-align:right;padding:10px;border-radius:12px;border:1px solid rgba(138,106,47,.26);background:#f7efdc;
+  font-family:'Hafs','Amiri Quran',serif;font-size:15px;line-height:1.9;color:#2f2411}
+.hz-opt.ok{border-color:#4f7a3f;background:#eef5e6}
+.hz-opt.bad{border-color:#a5452c;background:#fbeee9}
+.hz-res{margin-top:10px;padding:9px 10px;border-radius:12px;font-size:12px;font-weight:700;font-family:'Plex Ar',sans-serif}
+.hz-res.ok{background:#eef5e6;color:#3f6a32}
+.hz-res.bad{background:#fbeee9;color:#8e3a24}
+.hz-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hz-word{padding:7px 10px;border-radius:10px;border:1px solid rgba(138,106,47,.26);background:#f7efdc;color:#2f2411;
+  font-family:'Hafs','Amiri Quran',serif;font-size:15px}
+.hz-word.used{opacity:.35}
+.hz-gap{display:inline-block;min-width:54px;border-bottom:2px solid #8a6a2f;color:#8a6a2f;text-align:center;font-family:'Hafs',serif}
+.hz-gap.filled{border-bottom-color:#4f7a3f;color:#2f2411}
+.hz-hint{font-size:11px;color:#8a6a2f;line-height:1.7;padding:0 4px 8px;font-family:'Plex Ar',sans-serif}

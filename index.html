@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3eee1">
-<link rel="icon" href="assets/img/logo.webp">
 <title>آية ونور — المصحف وأحكام التجويد</title>
 <meta name="description" content="آية ونور: المصحف وأحكام التجويد بصوت الشيخ الحصري">
+<link rel="icon" href="assets/img/logo.webp">
 <link rel="preload" href="assets/fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/meta.json" as="fetch" crossorigin>
@@ -14,33 +14,41 @@
 <link rel="stylesheet" href="assets/css/reading.css">
 <link rel="stylesheet" href="assets/css/designs.css">
 <link rel="stylesheet" href="assets/css/design5.css">
+<link rel="stylesheet" href="assets/css/shell.css">
+<link rel="stylesheet" href="assets/css/reader.css">
+<link rel="stylesheet" href="assets/css/hifz.css">
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <img class="logo-mini" src="assets/img/logo.webp" alt="">
-    <button class="icon-btn" id="btnIndex" type="button" aria-label="الفهرس">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></svg>
+    <button class="icon-btn" id="btnIndex" type="button" aria-label="القائمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     </button>
-    <button class="icon-btn" id="btnSearch" type="button" aria-label="بحث">
+    <button class="search-pill" id="btnSearch" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <span>ابحث في المصحف</span>
     </button>
-    <button class="surah-btn" id="btnSurah" type="button">
+    <button class="icon-btn aa" id="btnZoom" type="button" aria-label="حجم الخط">Aa</button>
+    <button class="icon-btn" id="btnMarks" type="button" aria-label="التنبيهات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5v4L5 17h14l-1.5-3.5v-4A5.5 5.5 0 0 0 12 4z"/><path d="M10 20h4"/></svg>
+      <i class="dot" id="notifDot" hidden></i>
+    </button>
+    <button class="icon-btn" id="btnTheme" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+    </button>
+  </header>
+
+  <div class="subbar">
+    <button class="surah-chip" id="btnSurah" type="button">
       <span id="tbSurah">—</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="tb-meta">
-      <span class="chip" id="tbJuz">الجزء 1</span>
-      <span class="tb-page" id="tbPage">3</span>
-    </div>
-    <button class="icon-btn" id="btnMarks" type="button" aria-label="علاماتي">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>
-    </button>
-    <button class="icon-btn" id="btnTheme" type="button" aria-label="الوضع الليلي">
-      <svg viewBox="0 0 24 24" aria-hidden="true" id="icoTheme"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-    </button>
-  </header>
-  <div class="subbar"><span id="tbType">مدنية</span><span id="tbPos">صفحة 3 · الجزء 1</span></div>
+    <span class="chip" id="tbJuz">الجزء 1</span>
+    <button class="chip jump" id="btnJump" type="button">صفحة <b id="tbPage">1</b><i class="chip-prog" id="pgProg"></i></button>
+    <button class="chip pray" id="btnPray" type="button"><b id="prayName">—</b><span id="prayTime"></span></button>
+    <span class="tb-meta hidden"><span id="tbType"></span><span id="tbPos"></span></span>
+  </div>
 
   <main class="stage" id="stage">
     <div class="mushaf" id="mushaf">
@@ -51,28 +59,125 @@
       <div class="mushaf-inner" id="mushafInner"></div>
       <div class="mushaf-foot"><span class="pg-orn"></span><span id="pgNum">1</span><span id="pgFoot"></span><span class="pg-orn"></span></div>
     </div>
-    <div class="loader" id="loader" hidden><span></span></div>
+    <div class="loader" id="loader" hidden><img src="assets/img/logo.webp" alt=""><span></span></div>
   </main>
 
   <div class="progress"><span id="progFill"></span></div>
-  <nav class="toolbar">
-    <button class="tool" id="btnPrev" type="button" aria-label="السابق">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      <span>السابق</span>
+
+  <section class="autobar" id="autoBar">
+    <button class="ab-on" id="abToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M8.5 15.5L12 19l3.5-3.5M8.5 8.5L12 5l3.5 3.5"/></svg>
+      <span>تمرير تلقائي</span>
     </button>
-    <button class="tool play" id="btnPlay" type="button" aria-label="تشغيل التلاوة">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+    <div class="ab-speed" id="abSpeed">
+      <button data-sp="slow" type="button">بطيء</button>
+      <button data-sp="mid" class="on" type="button">متوسط</button>
+      <button data-sp="fast" type="button">سريع</button>
+    </div>
+    <button class="ab-eye" id="abHide" type="button" aria-pressed="false" aria-label="إخفاء الآيات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 19.5L19.5 4.5"/></svg>
     </button>
-    <button class="tool" id="btnNext" type="button" aria-label="التالي">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span>التالي</span>
+    <button class="ab-word" id="abWord" type="button" aria-pressed="false" aria-label="إظهار كلمة كلمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/><path d="M20 6v12"/></svg>
+      <span>كلمة</span>
     </button>
-      <div class="pg-pill">
-        <button class="pp-arrow" id="pillPrev" type="button" aria-label="الصفحة السابقة"></button>
-        <span class="pp-label" id="tbPill"></span>
-        <button class="pp-arrow" id="pillNext" type="button" aria-label="الصفحة التالية"></button>
-      </div>
+    <button class="ab-sync on" id="abSync" type="button" aria-pressed="true">مع التلاوة</button>
+  </section>
+
+  <nav class="toolbar" hidden>
+    <button class="tool" id="btnPrev" type="button" aria-label="السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>السابق</span></button>
+    <button class="tool play" id="btnPlay" type="button" aria-label="تشغيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <button class="tool" id="btnNext" type="button" aria-label="التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>التالي</span></button>
+    <div class="pg-pill">
+      <button class="pp-arrow" id="pillPrev" type="button" aria-label="السابقة"></button>
+      <span class="pp-label" id="tbPill"></span>
+      <button class="pp-arrow" id="pillNext" type="button" aria-label="التالية"></button>
+    </div>
   </nav>
+
+  <section class="recbar" id="recBar">
+    <div class="recbar-row">
+      <button class="rb-btn" id="rbGear" type="button" aria-label="إعدادات التلاوة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+      </button>
+      <span class="recbar-name"><b id="recName">الفاتحة · الآية 1</b><span id="recSub">محمود خليل الحصري · مرتل</span></span>
+      <div class="rb-speed">
+        <button id="rbMinus" type="button" aria-label="أبطأ">−</button>
+        <span id="recSpeedVal">1×</span>
+        <button id="rbPlus" type="button" aria-label="أسرع">+</button>
+      </div>
+      <button class="rb-play" id="rbPlay" type="button" aria-label="تشغيل">
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="rbIco"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>
+      </button>
+      <button class="rb-btn sm" id="rbRepeat" type="button" aria-label="تكرار الآية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a4 4 0 0 1 4-4h9"/><path d="M14 2l3 3-3 3"/><path d="M20 15a4 4 0 0 1-4 4H7"/><path d="M10 22l-3-3 3-3"/></svg>
+      </button>
+      <button class="rb-btn sm" id="rbStop" type="button" aria-label="إيقاف وإرجاع لأول الآية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg>
+      </button>
+      <button class="rb-btn" id="rbList" type="button" aria-label="قائمة التشغيل">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h7M18 10v7"/><circle cx="16.5" cy="18" r="1.8"/></svg>
+      </button>
+    </div>
+    <div class="recbar-prog"><i id="recFill"></i></div>
+  </section>
+
+  <section class="playerbar" id="playerBar" data-open="0">
+    <button class="pb-head" id="pbHead" type="button">
+      <span class="pb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></span>
+      <span class="pb-txt"><b>استماع</b><span id="pbSub">الفاتحة · محمود خليل الحصري</span></span>
+      <span class="pb-chev" id="pbChev">▾</span>
+    </button>
+    <div class="pb-body" id="pbBody">
+      <div class="pb-bar"><span id="pbFill"></span></div>
+      <div class="pb-row">
+        <button class="pb-btn" id="pbPrev" type="button" aria-label="الآية السابقة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12L9 12zM6 5v14"/></svg>
+        </button>
+        <button class="pb-play" id="pbPlay" type="button" aria-label="تشغيل">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="pbIco"><path d="M7 5l12 7-12 7z"/></svg>
+        </button>
+        <button class="pb-btn" id="pbNext" type="button" aria-label="الآية التالية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 5v14"/></svg>
+        </button>
+        <span class="pb-time" id="pbTime">0:00</span>
+        <button class="pb-link" id="pbOpen" type="button">شاشة القارئ</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tb-item on" data-nav="mushaf" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
+      <span>المصحف</span>
+    </button>
+    <button class="tb-item" data-nav="tajweed" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 10.2l5.9-.9z"/></svg>
+      <span>التجويد</span>
+    </button>
+    <button class="tb-item" data-nav="search" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <span>البحث</span>
+    </button>
+    <button class="tb-item" data-nav="sabha" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="5.6" r="1.3"/><circle cx="12" cy="18.4" r="1.3"/><circle cx="5.6" cy="12" r="1.3"/><circle cx="18.4" cy="12" r="1.3"/></svg>
+      <span>سبحة</span>
+    </button>
+    <button class="tb-item" data-nav="hifz" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5 5 0 0 0-5 5c0 4 5 11 5 11s5-7 5-11a5 5 0 0 0-5-5z"/><path d="M9.6 9.2h4.8M12 6.8v4.8"/></svg>
+      <span>الحفظ</span>
+    </button>
+    <button class="tb-item" data-nav="more" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <div class="zoom-pop" id="zoomPop" hidden>
+    <button id="zoomOut" type="button">أ−</button>
+    <span id="zoomVal">100%</span>
+    <button id="zoomIn" type="button">أ+</button>
+  </div>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -99,6 +204,9 @@
     </button>
     <button class="act" data-act="memorize" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5 5 0 0 0-5 5c0 4 5 11 5 11s5-7 5-11a5 5 0 0 0-5-5z"/><path d="M12 7v4M10 9h4"/></svg><span>احفظ</span>
+    </button>
+    <button class="act" data-act="copy" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg><span>نسخ</span>
     </button>
     <button class="act" data-act="bookmark" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>علامة</span>
@@ -150,6 +258,29 @@
   </div>
 </section>
 
+<!-- التنبيهات -->
+<section class="sheet tall" id="notifSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">التنبيهات</div>
+    <button class="icon-btn ghost" id="notifClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll" id="notifBody"></div>
+</section>
+
+<!-- الإعدادات -->
+<section class="sheet tall" id="setSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">الإعدادات</div>
+    <button class="icon-btn ghost" id="setClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll" id="setBody"></div>
+</section>
 
 <!-- أحكام التجويد -->
 <section class="sheet tall" id="tajSheet" aria-hidden="true">
@@ -163,7 +294,152 @@
   <div class="sheet-scroll" id="tajBody"></div>
 </section>
 
+<!-- شاشة القارئ -->
+<section class="reader" id="readerSheet" aria-hidden="true">
+  <div class="rd-top">
+    <button class="icon-btn ghost" id="rdClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="rd-title">القارئ</div>
+    <button class="icon-btn ghost" id="rdGear" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+    </button>
+  </div>
+  <div class="rd-scroll" id="rdScroll">
+    <div class="rd-card">
+      <div class="rd-surah" id="rdSurah">الفاتحة</div>
+      <div class="rd-sub" id="rdSub">محمود خليل الحصري · مرتل</div>
+      <div class="rd-ayah" id="rdAyah">﴿١﴾</div>
+      <div class="rd-bar"><span id="rdFill"></span></div>
+      <div class="rd-times"><span id="rdCur">0:00</span><span id="rdDur">0:00</span></div>
+      <div class="rd-ctrl">
+        <button class="rd-mini" id="rdBack" type="button" aria-label="تأخير 10 ثوان">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5V2L6 6l5 4V7a5 5 0 1 1-5 5H4a7 7 0 1 0 7-7z"/><text x="12" y="16" font-size="7" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>
+        </button>
+        <button class="rd-mini" id="rdPrevAyah" type="button" aria-label="الآية السابقة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12L9 12zM6 5v14"/></svg>
+        </button>
+        <button class="rd-play" id="rdPlay" type="button" aria-label="تشغيل">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="rdIco"><path d="M7 5l12 7-12 7z"/></svg>
+        </button>
+        <button class="rd-mini" id="rdNextAyah" type="button" aria-label="الآية التالية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 5v14"/></svg>
+        </button>
+        <button class="rd-mini" id="rdFwd" type="button" aria-label="تقديم 10 ثوان">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5V2l5 4-5 4V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z"/><text x="12" y="16" font-size="7" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>
+        </button>
+      </div>
+      <div class="rd-grid">
+        <button class="rd-tile" data-rd="reciter" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg><span>القارئ</span>
+        </button>
+        <button class="rd-tile" data-rd="segment" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>المقطع</span>
+        </button>
+        <button class="rd-tile" data-rd="repeat" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a4 4 0 0 1 4-4h9M20 15a4 4 0 0 1-4 4H7"/><path d="M14 2l3 3-3 3M10 22l-3-3 3-3"/></svg><span>تكرار</span>
+        </button>
+        <button class="rd-tile" data-rd="speed" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-4"/></svg><span>السرعة</span>
+        </button>
+        <button class="rd-tile" data-rd="follow" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg><span>متابعة</span>
+        </button>
+        <button class="rd-tile" data-rd="download" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg><span>تنزيل</span>
+        </button>
+        <button class="rd-tile" data-rd="sound" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3V7L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>الصوت</span>
+        </button>
+      </div>
+      <div class="rd-note" id="rdNote">التلاوة من everyayah.com — رواية حفص عن عاصم.</div>
+    </div>
+  </div>
+
+  <div class="rd-panel" id="rdPanel" hidden>
+    <div class="rd-panel-head">
+      <button class="icon-btn ghost" id="rdPanelClose" type="button" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="rd-title" id="rdPanelTitle">إعدادات الصوت</div>
+      <span></span>
+    </div>
+    <div class="rd-panel-body" id="rdPanelBody"></div>
+    <div class="rd-panel-foot">
+      <button class="rd-big" id="rdPlayBig" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>تشغيل</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- الحفظ -->
+<section class="sheet tall" id="hifzSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">الحفظ</div>
+    <button class="icon-btn ghost" id="hifzClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="hz-tabs" id="hzTabs">
+    <button class="on" data-hz="ward" type="button">وردي</button>
+    <button data-hz="repeat" type="button">تكرار</button>
+    <button data-hz="join" type="button">وصل الآيات</button>
+    <button data-hz="blank" type="button">فراغات</button>
+    <button data-hz="recite" type="button">تسميع</button>
+  </div>
+  <div class="sheet-scroll" id="hzBody"></div>
+</section>
+
+<!-- السبحة -->
+<section class="sheet" id="sabhaSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">السبحة</div>
+    <button class="icon-btn ghost" id="sabhaClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sabha-wrap">
+    <button class="sabha-count" id="sabhaCount" type="button" aria-label="عدّ">
+      <b id="sabhaNum">٠</b>
+      <span id="sabhaTargetTxt">من ٣٣</span>
+    </button>
+    <p class="sabha-dhikr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p>
+    <div class="sabha-btns">
+      <button data-add="1" type="button">+١</button>
+      <button data-add="10" type="button">+١٠</button>
+      <button data-add="33" type="button">+٣٣</button>
+      <button id="sabhaReset" type="button">تصفير</button>
+    </div>
+    <div class="sabha-targets" id="sabhaTargets">
+      <span>الهدف</span>
+      <button data-t="33" class="on" type="button">٣٣</button>
+      <button data-t="99" type="button">٩٩</button>
+      <button data-t="100" type="button">١٠٠</button>
+      <button data-t="0" type="button">بلا حد</button>
+    </div>
+  </div>
+</section>
+
+<!-- مواقيت الصلاة -->
+<section class="sheet" id="praySheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">مواقيت الصلاة · جدة</div>
+    <button class="icon-btn ghost" id="prayClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll" id="prayBody"></div>
+</section>
+
 <audio id="audio" preload="none"></audio>
+<audio id="readerAudio" preload="auto"></audio>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/reader.js" defer></script>
+<script src="assets/js/extras.js" defer></script>
+<script src="assets/js/hifz.js" defer></script>
 </body>
 </html>

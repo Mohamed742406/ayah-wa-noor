@@ -22,7 +22,7 @@ const anumHTML = (key, extra = '') => {
 };
 const TOTAL = 604;
 
-const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [] };
+const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100 };
 
 const mushaf = $('#mushaf'), mushafInner = $('#mushafInner'), loader = $('#loader');
 
@@ -92,6 +92,8 @@ async function loadPage(n, force = false) {
   state.data = d;
   render();
   write(LS.page, n);
+  const pgp = document.getElementById('pgProg');
+  if (pgp) pgp.style.width = (n / TOTAL * 100).toFixed(1) + '%';
   try { history.replaceState(null, '', `#p=${n}`); } catch (e) {}
   prefetch(n + 1); prefetch(n - 1);
 }
@@ -213,7 +215,7 @@ function fit() {
   const kids = Array.from(inner.children).filter(k => k.dataset && k.dataset.plain !== undefined);
   if (!kids.length) return;
   const availW = Math.max(40, inner.clientWidth - 2);
-  const availH = Math.max(40, inner.clientHeight);
+  const availH = Math.max(40, inner.clientHeight - 6);
   const m = getMeasurer();
   const REF = 20;
   let fsW = 40, hFactor = 0;
@@ -231,9 +233,18 @@ function fit() {
     if (cand < fsW) fsW = cand;
   }
   const fsH = availH / (hFactor || 1);
-  let fs = Math.max(7, Math.min(30, fsW * 0.995, fsH));
+  const zf = (state.zoom || 100) / 100;
+  const landFit = window.innerHeight < window.innerWidth && window.innerHeight < 620;
+  let fs = (landFit ? Math.max(8, Math.min(30, fsW * 0.995, (availH * 3) / (hFactor || 1)))
+                    : Math.max(7, Math.min(30, fsW * 0.995, fsH))) * zf;
+  if (zf > 1) fs = Math.min(fs, fsW * 1.28);
   const apply = v => inner.style.setProperty('--qfs', v.toFixed(2) + 'px');
   apply(fs);
+  const zoomed = (state.zoom || 100) > 100;
+  const land = window.innerHeight < window.innerWidth && window.innerHeight < 620;
+  const scrollable = zoomed || land;
+  document.documentElement.dataset.zoom = scrollable ? 'on' : 'off';
+  if (scrollable) { apply(fs); return; }
   const overflow = () => kids.some(k => k.scrollWidth > inner.clientWidth + 1) ||
     kids.reduce((a, k) => a + k.offsetHeight, 0) > inner.clientHeight + 1;
   let guard = 0;
@@ -274,6 +285,28 @@ function openAyah(key) {
   setAction('tafsir');
   syncActions();
   openSheet('ayahSheet');
+}
+function copyVerse() {
+  if (!state.verse) return;
+  const toks = verseTokens(state.verse);
+  const text = toks.filter(t => !t[2]).map(t => t[1]).join(' ');
+  const su = state.meta.surahs[surahOf(state.verse) - 1];
+  const full = text + ' [' + (su ? su.short : '') + ': ' + ayahOf(state.verse) + ']';
+  const done = () => {
+    const sp = $('.act[data-act="copy"] span');
+    if (!sp) return;
+    sp.textContent = 'تم النسخ';
+    setTimeout(() => { sp.textContent = 'نسخ'; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(done).catch(done);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = full; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove(); done();
+  }
 }
 function setAction(a) {
   state.action = a;
@@ -395,7 +428,19 @@ function renderIndex(tab) {
           <span class="num">${s.n}</span>
           <span class="nm">${esc(s.short)}<span class="sub">${s.type} · ${s.ayahs} آية · صفحة ${s.page}</span></span>
           <span class="go">فتح</span></button>`).join('');
-      list.innerHTML = pageHit + rows || '<div class="empty">لا توجد سورة بهذا الاسم.</div>';
+      list.innerHTML = pageHit + rows + '<div id="wordHits"></div>';
+      const wh = $('#wordHits');
+      if (wh && window.AYSearch && qq.length >= 2) {
+        wh.innerHTML = '<div class="empty">بيدور في الآيات…</div>';
+        window.AYSearch(qq).then(hits => {
+          if (!hits.length) { wh.innerHTML = ''; return; }
+          wh.innerHTML = '<h4 style="font-size:12px;color:#8a6a2f;margin:14px 0 4px">آيات فيها «' + esc(qq) + '» (' + hits.length + ')</h4>' +
+            hits.map(h => `<button class="row" data-goto="${h.s}:${h.a}">
+              <span class="num">${h.a}</span>
+              <span class="nm">${esc(state.meta.surahs[h.s - 1].short)} · الآية ${h.a}<span class="sub">${esc(h.txt.slice(0, 60))}…</span></span>
+              <span class="go">فتح</span></button>`).join('');
+        });
+      }
     };
     draw();
     $('#srch').addEventListener('input', e => draw(e.target.value));
@@ -480,8 +525,8 @@ function bindUI() {
     playAyah();
   });
   $('#btnIndex').addEventListener('click', () => { renderIndex('surah'); openSheet('indexSheet'); });
-  $('#btnMarks').addEventListener('click', () => { renderMarks(); openSheet('marksSheet'); });
-  $('#btnTheme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  $('#btnMarks').addEventListener('click', () => { if (window.AY && AY.openNotifs) AY.openNotifs(); else { renderMarks(); openSheet('marksSheet'); } });
+  $('#btnTheme').addEventListener('click', () => { if (window.AY && AY.openSettings) AY.openSettings(); });
   $('#ayahClose').addEventListener('click', closeSheet);
   $('#indexClose').addEventListener('click', closeSheet);
   $('#marksClose').addEventListener('click', closeSheet);
@@ -512,13 +557,16 @@ function bindUI() {
 
   mushafInner.addEventListener('click', e => {
     const el = e.target.closest('[data-v]');
-    if (el) openAyah(el.dataset.v);
+    if (!el) return;
+    if (document.documentElement.dataset.hide === 'on' && !el.classList.contains('hl')) return;
+    openAyah(el.dataset.v);
   });
 
   $('#ayahActions').addEventListener('click', e => {
     const b = e.target.closest('.act'); if (!b) return;
     const a = b.dataset.act;
     if (a === 'listen') { setAction('listen'); playAyah(); return; }
+    if (a === 'copy') { copyVerse(); return; }
     setAction(a);
   });
   $('#ppBtn').addEventListener('click', () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
@@ -531,7 +579,18 @@ function bindUI() {
   });
 
   $('#idxTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) renderIndex(t.dataset.tab); });
-  $('#idxBody').addEventListener('click', e => {
+  $('#idxBody').addEventListener('click', async e => {
+    const g = e.target.closest('[data-goto]');
+    if (g) {
+      const [s, a] = g.dataset.goto.split(':').map(Number);
+      closeSheet();
+      const map = await (await fetch('data/ayahmap.json')).json();
+      let lo = 0, hi = map.length - 1, pg = 1;
+      while (lo <= hi) { const mid = (lo + hi) >> 1; const [ms, ma, mp] = map[mid]; if (ms < s || (ms === s && ma <= a)) { pg = mp; lo = mid + 1; } else hi = mid - 1; }
+      await loadPage(pg);
+      setTimeout(() => { highlight(s + ':' + a); openAyah(s + ':' + a); }, 250);
+      return;
+    }
     const b = e.target.closest('[data-page]'); if (!b) return;
     closeSheet(); loadPage(parseInt(b.dataset.page, 10));
   });
@@ -564,6 +623,7 @@ function bindUI() {
   });
 
   window.addEventListener('resize', () => { sizePage(); });
+  window.addEventListener('orientationchange', () => { setTimeout(() => { sizePage(); }, 260); });
   window.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') loadPage(state.page + 1);
     if (e.key === 'ArrowRight') loadPage(state.page - 1);
@@ -582,10 +642,20 @@ function setTheme(t) {
   document.documentElement.dataset.theme = t;
   write(LS.theme, t);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#08110e' : '#efe8d8');
-  $('#icoTheme').innerHTML = t === 'dark'
+  const ic = $('#icoTheme');
+  if (ic) ic.innerHTML = t === 'dark'
     ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'
     : '<path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>';
 }
+
+/* جسر للوحدات التانية (القارئ، التكبير، البحث) */
+window.AY = {
+  state, LS, read, write, RECITERS, esc, toAr, ld, normAr,
+  loadPage: (n) => loadPage(n),
+  highlight: (k) => highlight(k),
+  surahOf, ayahOf, openSheet, closeSheet, fit: () => fit(), setTheme,
+  mushafInner: () => mushafInner
+};
 
 init();
 
@@ -644,7 +714,7 @@ function tajRuleHTML(ch, rule, d) {
     <div class="tj-letters">${(rule.letters || []).map(l => `<span class="tj-let">${esc(l)}</span>`).join('')}</div>
   </div>`;
   if (!ready) {
-    return head + '<div class="tj-card"><p>هذا الحكم قيد الإعداد.</p></div>';
+    return head + '<div class="tj-card"><p>هذا الحكم لسه تحت الإنشاء، هنكمله بعد ما محمد يوافق على نموذج الإظهار.</p></div>';
   }
   const body = `
     <div class="tj-sec">تعريف الحكم</div>
