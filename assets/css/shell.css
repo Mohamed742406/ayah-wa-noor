@@ -141,6 +141,10 @@ html[data-design="5"] .toolbar{display:none}
 .zoom-pop button{width:32px;height:30px;border-radius:999px;border:none;background:#f1e6cb;color:#3b2c10;font-family:'Plex Ar',sans-serif;font-weight:700;font-size:13px}
 .zoom-pop span{min-width:44px;text-align:center;font-family:'Plex Ar',sans-serif;font-size:12px;font-weight:700;color:#6d4f1c}
 
+/* الوضع الأفقي: تمرير رأسي بس، والأسطر تفضل سطر واحد زي المصحف */
+html[data-scroll="on"] .mushaf-inner{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;scrollbar-width:thin}
+html[data-scroll="on"][data-zoom="off"] .mushaf-inner .ln{white-space:nowrap}
+
 /* التكبير على الصفحة: التفاف الأسطر + تمرير رأسي جوه الإطار */
 html[data-zoom="on"] .mushaf-inner{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;scrollbar-width:thin}
 html[data-zoom="on"] .mushaf-inner .ln{white-space:normal;text-align:justify;text-align-last:justify}
@@ -252,7 +256,11 @@ html[data-design="5"] .ayah-actions{grid-template-columns:repeat(6,1fr)}
   html[data-design="5"] .topbar .icon-btn{width:30px;height:30px}
   html[data-design="5"] .topbar .logo-mini{display:none}
   html[data-design="5"] .search-pill{height:30px;font-size:11.5px}
-  html[data-design="5"] .subbar{padding:4px 8px 3px}
+  html[data-design="5"] .subbar{padding:3px 10px 2px}
+  html[data-design="5"] .subbar .surah-chip,html[data-design="5"] .subbar .chip{display:none}
+  html[data-design="5"] .stage{padding:2px 5px 3px}
+  html[data-design="5"] .recbar-name{display:none}
+  html[data-design="5"] .recbar-prog{display:none}
   html[data-design="5"] .surah-chip,html[data-design="5"] .subbar .chip{height:26px;font-size:11px}
   html[data-design="5"] .stage{padding:3px 6px 4px}
   .recbar{padding:4px 8px 5px}

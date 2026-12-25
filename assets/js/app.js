@@ -204,7 +204,7 @@ function getMeasurer() {
   clip.setAttribute('aria-hidden', 'true');
   clip.style.cssText = 'position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1';
   measurer = document.createElement('span');
-  measurer.style.cssText = 'position:absolute;top:0;right:0;white-space:pre;line-height:1;font-weight:400';
+  measurer.style.cssText = 'position:absolute;top:0;left:0;width:max-content;max-width:none;white-space:pre;line-height:1;font-weight:400';
   clip.appendChild(measurer);
   document.body.appendChild(clip);
   return measurer;
@@ -235,7 +235,7 @@ function fit() {
   const fsH = availH / (hFactor || 1);
   const zf = (state.zoom || 100) / 100;
   const landFit = window.innerHeight < window.innerWidth && window.innerHeight < 620;
-  let fs = (landFit ? Math.max(8, Math.min(30, fsW * 0.995, (availH * 3) / (hFactor || 1)))
+  let fs = (landFit ? Math.max(14, Math.min(24, fsW * 0.995))
                     : Math.max(7, Math.min(30, fsW * 0.995, fsH))) * zf;
   if (zf > 1) fs = Math.min(fs, fsW * 1.28);
   const apply = v => inner.style.setProperty('--qfs', v.toFixed(2) + 'px');
@@ -243,7 +243,8 @@ function fit() {
   const zoomed = (state.zoom || 100) > 100;
   const land = window.innerHeight < window.innerWidth && window.innerHeight < 620;
   const scrollable = zoomed || land;
-  document.documentElement.dataset.zoom = scrollable ? 'on' : 'off';
+  document.documentElement.dataset.zoom = zoomed ? 'on' : 'off';
+  document.documentElement.dataset.scroll = land ? 'on' : 'off';
   if (scrollable) { apply(fs); return; }
   const overflow = () => kids.some(k => k.scrollWidth > inner.clientWidth + 1) ||
     kids.reduce((a, k) => a + k.offsetHeight, 0) > inner.clientHeight + 1;
