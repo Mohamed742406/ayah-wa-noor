@@ -1,0 +1,220 @@
+/* ============================================================
+   شكل مصحف المدينة (اختياري) — إطار مزخرف + 15 سطر + ترويسة مطبوعة
+   يُفعَّل بـ html[data-pstyle="mushaf"]
+   ============================================================ */
+
+html[data-pstyle="mushaf"]{
+  --orn-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cg fill='none' stroke='%23c9a25e' stroke-width='1.1'%3E%3Cpath d='M1 9c0-4.4 3.6-8 8-8'/%3E%3Cpath d='M1 14c0-7.2 5.8-13 13-13' opacity='.5'/%3E%3Cpath d='M6.5 6.5c1.6 0 3 1.3 3 3'/%3E%3C/g%3E%3Ccircle cx='4' cy='4' r='1.4' fill='%23c9a25e'/%3E%3C/svg%3E");
+}
+
+/* ---- المساحة: الفوتر تحت الإطار ---- */
+html[data-pstyle="mushaf"] .stage{padding:6px 10px 40px;display:flex;align-items:center;justify-content:center}
+
+/* ---- الإطار المزخرف ---- */
+html[data-pstyle="mushaf"] .stage{overflow:visible}
+html[data-pstyle="mushaf"] .mushaf{
+  contain:none !important;overflow:visible;
+  width:auto !important;height:100% !important;aspect-ratio:0.78;max-width:100%;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fdf9ee 0%, #f8f0dc 55%, #f2e7cc 100%);
+  border:2px solid #c9a25e;
+  border-radius:7px;
+  box-shadow:
+    inset 0 0 0 1px #fdf9ee,
+    inset 0 0 0 4px rgba(201,162,94,.30),
+    inset 0 0 26px rgba(201,162,94,.14),
+    0 14px 34px -22px rgba(70,52,18,.55);
+  contain:layout paint;
+}
+html[data-pstyle="mushaf"] .mushaf::before{
+  content:'';position:absolute;inset:5px;display:block;
+  border:1px solid rgba(201,162,94,.62);border-radius:4px;pointer-events:none;
+}
+html[data-pstyle="mushaf"] .mushaf::after{
+  content:'';position:absolute;inset:6px;display:block;pointer-events:none;border:none;opacity:1;
+  background-image:var(--orn-c),var(--orn-c),var(--orn-c),var(--orn-c);
+  background-position:top right,top left,bottom right,bottom left;
+  background-repeat:no-repeat;
+  background-size:18px 18px;
+}
+
+/* ---- الترويسة: الجزء يمين، الصفحة نص، السورة شمال ---- */
+html[data-pstyle="mushaf"] .mushaf-band{
+  display:flex;align-items:center;justify-content:space-between;
+  position:absolute;top:9px;left:20px;right:20px;height:22px;padding:0;
+  font-family:'Plex Ar',sans-serif;font-size:11px;font-weight:600;color:#8a6a2f;
+  letter-spacing:0;word-spacing:normal;
+  border-bottom:1px solid rgba(201,162,94,.42);
+}
+html[data-pstyle="mushaf"] .mushaf-band .band-juz,
+html[data-pstyle="mushaf"] .mushaf-band .band-surah{opacity:1;white-space:nowrap}
+html[data-pstyle="mushaf"] .band-page{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  height:22px;display:flex;align-items:center;
+  padding:0 12px;border-radius:999px;
+  background:#f7efd9;border:1px solid rgba(201,162,94,.45);
+  font-size:10.5px;color:#7d5f2a;
+}
+html[data-pstyle="mushaf"] .band-page::before,
+html[data-pstyle="mushaf"] .band-page::after{
+  content:'';position:absolute;top:50%;width:5px;height:5px;border-radius:50%;
+  background:rgba(201,162,94,.5);transform:translateY(-50%);
+}
+html[data-pstyle="mushaf"] .band-page::before{right:5px}
+html[data-pstyle="mushaf"] .band-page::after{left:5px}
+
+/* ---- 15 سطر بالضبط ---- */
+html[data-pstyle="mushaf"] .mushaf-inner{
+  top:38px;bottom:20px;left:24px;right:24px;
+  justify-content:flex-start;
+  line-height:1.85;
+  word-spacing:0.02em;
+  color:#141414;
+}
+/* الصفحات اللي أقل من 15 سطر: السطور تتوزع على طول الصفحة */
+html[data-pstyle="mushaf"] .mushaf-inner[data-few="1"]{justify-content:space-between}
+
+html[data-pstyle="mushaf"] .ln{
+  flex:0 0 auto;
+  line-height:1.85;
+  word-spacing:0.02em;
+  text-align:justify;text-align-last:justify;
+}
+html[data-pstyle="mushaf"] .ln.short{text-align:justify;text-align-last:justify}
+html[data-pstyle="mushaf"] .hdr,
+html[data-pstyle="mushaf"] .bism{
+  flex:0 0 auto;
+  height:calc(var(--qfs,19px) * 1.85);
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+html[data-pstyle="mushaf"] .hdr{
+  align-self:center;
+  padding:0 22px;
+  min-width:52%;
+  font-family:'Plex Ar',sans-serif;
+  font-size:calc(var(--qfs,19px) * .60);
+  font-weight:600;letter-spacing:.03em;
+  color:#7d5f2a;
+  border:1px solid rgba(201,162,94,.55);
+  border-radius:4px;
+  background:linear-gradient(180deg,rgba(201,162,94,.16),rgba(201,162,94,.05));
+}
+html[data-pstyle="mushaf"] .hdr::before,
+html[data-pstyle="mushaf"] .hdr::after{display:none}
+html[data-pstyle="mushaf"] .bism{
+  font-family:'Amiri Quran','Hafs',serif;
+  font-size:calc(var(--qfs,19px) * .94);
+  color:#2a2114;
+}
+
+/* ---- أرقام الآيات في مدليات مزخرفة ---- */
+html[data-pstyle="mushaf"] .anum{
+  font-size:calc(var(--qfs,19px) * 1.10);
+  color:#8a6a2f;
+  margin:0 .04em;
+}
+html[data-pstyle="mushaf"] .anum-g{display:inline}
+html[data-pstyle="mushaf"] .anum-n{display:none}
+
+/* ---- الفوتر تحت الإطار (مش فوقه) ---- */
+html[data-pstyle="mushaf"] .mushaf-foot{
+  bottom:-29px;left:0;right:0;
+  font-family:'Plex Ar',sans-serif;font-size:11px;font-weight:600;
+  color:#8a6a2f;letter-spacing:0;word-spacing:normal;
+}
+html[data-pstyle="mushaf"] .mushaf-foot .pg-orn{background:rgba(138,106,47,.45)}
+
+/* ---- الوضع الليلي ---- */
+html[data-pstyle="mushaf"][data-theme="dark"] .mushaf{
+  background:radial-gradient(120% 90% at 50% 0%,#221d13 0%,#1b1710 60%,#15120c 100%);
+  border-color:#7a6033;
+  box-shadow:inset 0 0 0 1px rgba(255,240,205,.06),inset 0 0 0 4px rgba(201,162,94,.14),0 14px 34px -22px #000;
+}
+html[data-pstyle="mushaf"][data-theme="dark"] .mushaf::before{border-color:rgba(201,162,94,.35)}
+html[data-pstyle="mushaf"][data-theme="dark"] .mushaf-inner{color:#efe6d0}
+html[data-pstyle="mushaf"][data-theme="dark"] .mushaf-band,
+html[data-pstyle="mushaf"][data-theme="dark"] .mushaf-foot{color:#c9a25e}
+html[data-pstyle="mushaf"][data-theme="dark"] .band-page{background:#241e13;border-color:rgba(201,162,94,.35);color:#d9b877}
+html[data-pstyle="mushaf"][data-theme="dark"] .hdr{
+  color:#d9b877;border-color:rgba(201,162,94,.35);
+  background:linear-gradient(180deg,rgba(201,162,94,.14),rgba(201,162,94,.04));
+}
+html[data-pstyle="mushaf"][data-theme="dark"] .bism{color:#efe6d0}
+
+/* ---- التجويد الملوّن (زرار، افتراضيًا مقفول) ---- */
+html[data-tj="on"] .tw-m{color:#c0392b}
+html[data-tj="on"] .tw-g{color:#1e8449}
+html[data-tj="on"] .tw-k{color:#b9770e}
+html[data-tj="on"] .tw-d{color:#6c3483}
+html[data-tj="on"] .tw-q{color:#1f5fa8}
+html[data-tj="on"] .tw-s{color:#9a8f7a}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-m{color:#e88072}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-g{color:#6ec294}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-k{color:#e0a94f}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-d{color:#b58fd0}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-q{color:#79a9e6}
+html[data-pstyle="mushaf"][data-theme="dark"][data-tj="on"] .tw-s{color:#8a7f68}
+
+/* شريط التحريك في شكل المصحف: سطر واحد مضغوط */
+html[data-pstyle="mushaf"] .autobar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:5px 8px}
+html[data-pstyle="mushaf"] .autobar::-webkit-scrollbar{display:none}
+html[data-pstyle="mushaf"] .ab-on span,
+html[data-pstyle="mushaf"] .ab-word span{display:none}
+html[data-pstyle="mushaf"] .ab-on,html[data-pstyle="mushaf"] .ab-sync{height:28px;padding:0 9px;font-size:11px;white-space:nowrap}
+html[data-pstyle="mushaf"] .ab-speed button{padding:4px 8px;font-size:10.5px}
+html[data-pstyle="mushaf"] .ab-eye,html[data-pstyle="mushaf"] .ab-word{height:28px;width:30px}
+
+/* زرار التجويد يظهر في شكل المصحف بس */
+#abTajweed{display:none}
+html[data-pstyle="mushaf"] #abTajweed{
+  display:inline-flex;align-items:center;gap:5px;
+  height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid rgba(138,106,47,.35);background:#fbf5e6;color:#6d4f1c;
+  font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+html[data-pstyle="mushaf"] #abTajweed[aria-pressed="true"]{background:#f0e0bd;border-color:#c9a25e;color:#5a4318}
+html[data-pstyle="mushaf"] #abTajweed svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* ---- نافذة «شكل الصفحة» ---- */
+.pstyle-pop{
+  position:fixed;top:calc(52px + env(safe-area-inset-top));left:10px;right:10px;z-index:70;
+  background:#fffdf6;border:1px solid rgba(201,162,94,.55);border-radius:14px;
+  box-shadow:0 18px 44px -20px rgba(60,44,16,.55);
+  padding:10px 12px 12px;word-spacing:normal;
+}
+.pstyle-pop[hidden]{display:none}
+.pstyle-pop .ps-t{
+  display:block;font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:600;
+  color:#8a7452;margin-bottom:8px;
+}
+.pstyle-pop .ps-opts{display:flex;gap:8px}
+.pstyle-pop .ps-opts button{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:10px 8px;border-radius:10px;
+  border:1px solid rgba(138,106,47,.30);background:#fdfaf1;color:#4a3a1c;
+  font-family:'Plex Ar',sans-serif;font-size:12px;font-weight:600;cursor:pointer;
+}
+.pstyle-pop .ps-opts button.on{background:#f4e7c9;border-color:#c9a25e;color:#5a4318;box-shadow:inset 0 0 0 1px rgba(201,162,94,.5)}
+.pstyle-pop .ps-opts button i{
+  display:block;width:44px;height:32px;border:1px solid rgba(138,106,47,.45);border-radius:4px;background:#fbf5e6;
+}
+.pstyle-pop .ps-opts button[data-pstyle="mushaf"] i{
+  border-width:2px;border-color:#c9a25e;
+  background:
+    linear-gradient(#fbf5e6,#fbf5e6) padding-box,
+    repeating-linear-gradient(180deg,transparent 0 3px,rgba(138,106,47,.25) 3px 4px) border-box;
+}
+html[data-theme="dark"] .pstyle-pop{background:#1f1a12;border-color:rgba(201,162,94,.35)}
+html[data-theme="dark"] .pstyle-pop .ps-t{color:#a89373}
+html[data-theme="dark"] .pstyle-pop .ps-opts button{background:#241e14;border-color:rgba(201,162,94,.25);color:#e6d8bd}
+html[data-theme="dark"] .pstyle-pop .ps-opts button.on{background:#302617;border-color:#c9a25e}
+
+/* ---- على الكمبيوتر: الإطار ياخد عرض معقول ---- */
+@media (min-width:760px){
+  html[data-pstyle="mushaf"] .stage{padding:10px 16px 46px}
+  html[data-pstyle="mushaf"] .mushaf-inner{top:44px;left:34px;right:34px;bottom:16px}
+  html[data-pstyle="mushaf"] .mushaf-band{left:32px;right:32px}
+  html[data-pstyle="mushaf"] .mushaf::after{background-size:28px 28px}
+  .pstyle-pop{left:auto;right:16px;width:320px}
+}

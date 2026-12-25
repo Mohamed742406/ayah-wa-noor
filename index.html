@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/css/shell.css">
 <link rel="stylesheet" href="assets/css/reader.css">
 <link rel="stylesheet" href="assets/css/hifz.css">
+<link rel="stylesheet" href="assets/css/mushaf-page.css">
 </head>
 <body>
 <div class="app">
@@ -30,6 +31,9 @@
       <span>ابحث في المصحف</span>
     </button>
     <button class="icon-btn aa" id="btnZoom" type="button" aria-label="حجم الخط">Aa</button>
+    <button class="icon-btn" id="btnPStyle" type="button" aria-label="شكل الصفحة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg>
+    </button>
     <button class="icon-btn" id="btnMarks" type="button" aria-label="التنبيهات">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5v4L5 17h14l-1.5-3.5v-4A5.5 5.5 0 0 0 12 4z"/><path d="M10 20h4"/></svg>
       <i class="dot" id="notifDot" hidden></i>
@@ -53,8 +57,9 @@
   <main class="stage" id="stage">
     <div class="mushaf" id="mushaf">
       <div class="mushaf-band">
-        <span class="band-surah" id="bandSurah"></span>
         <span class="band-juz" id="bandJuz"></span>
+        <span class="band-page" id="bandPage"></span>
+        <span class="band-surah" id="bandSurah"></span>
       </div>
       <div class="mushaf-inner" id="mushafInner"></div>
       <div class="mushaf-foot"><span class="pg-orn"></span><span id="pgNum">1</span><span id="pgFoot"></span><span class="pg-orn"></span></div>
@@ -80,6 +85,10 @@
     <button class="ab-word" id="abWord" type="button" aria-pressed="false" aria-label="إظهار كلمة كلمة">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/><path d="M20 6v12"/></svg>
       <span>كلمة</span>
+    </button>
+    <button class="ab-tj" id="abTajweed" type="button" aria-pressed="false" aria-label="التجويد الملوّن">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9.5" r="2.6"/><circle cx="16" cy="9.5" r="2.6"/><path d="M8 12.2v3.3M16 12.2v3.3M6 19h12"/></svg>
+      <span>تجويد</span>
     </button>
     <button class="ab-sync on" id="abSync" type="button" aria-pressed="true">مع التلاوة</button>
   </section>
@@ -177,6 +186,14 @@
     <button id="zoomOut" type="button">أ−</button>
     <span id="zoomVal">100%</span>
     <button id="zoomIn" type="button">أ+</button>
+  </div>
+
+  <div class="pstyle-pop" id="pstylePop" hidden>
+    <span class="ps-t">شكل الصفحة</span>
+    <div class="ps-opts">
+      <button type="button" data-pstyle="current"><i></i><span>الشكل الحالي</span></button>
+      <button type="button" data-pstyle="mushaf"><i></i><span>شكل المصحف</span></button>
+    </div>
   </div>
 </div>
 

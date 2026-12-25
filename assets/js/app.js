@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks' };
+const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj' };
 
 /* القراء المتاحون: كل قارئ له معرّفه على CDN شبكة إسلاميك نتورك ومعدل البِت المتاح له */
 const RECITERS = [
@@ -22,7 +22,7 @@ const anumHTML = (key, extra = '') => {
 };
 const TOTAL = 604;
 
-const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100 };
+const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100, pstyle: 'current', tjOn: false };
 
 const mushaf = $('#mushaf'), mushafInner = $('#mushafInner'), loader = $('#loader');
 
@@ -53,12 +53,18 @@ async function init() {
   const h = parseHash();
   state.design = h.d ? parseInt(h.d, 10) : 5;
   if (state.design) document.documentElement.dataset.design = String(state.design);
+  state.pstyle = read(LS.pstyle, 'current') === 'mushaf' ? 'mushaf' : 'current';
+  document.documentElement.dataset.pstyle = state.pstyle;
+  state.tjOn = read(LS.tj, '0') === '1';
+  document.documentElement.dataset.tj = state.tjOn ? 'on' : 'off';
   const saved = parseInt(read(LS.page, 1), 10);
   await loadPage(h.p || saved || 1);
   if (document.fonts) {
     document.fonts.ready.then(() => { fit(); });
     document.fonts.load('20px Hafs', 'بِسْمِ ٱللَّهِ').then(() => fit()).catch(() => {});
   }
+  paintStyleButtons();
+  if (state.tjOn) setTajweed(true);
   if (h.v) setTimeout(() => openAyah(h.v), 900);
   if (h.s === 'index') setTimeout(() => { renderIndex('surah'); openSheet('indexSheet'); }, 300);
   if (h.s === 'marks') setTimeout(() => { renderMarks(); openSheet('marksSheet'); }, 300);
@@ -102,6 +108,69 @@ function prefetch(n) {
   if (n < 1 || n > TOTAL || state.cache.has(n)) return;
   const run = () => fetch(`data/pages/${String(n).padStart(3, '0')}.json`).then(r => r.json()).then(d => state.cache.set(n, d)).catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1200 }); else setTimeout(run, 350);
+}
+
+/* ---------- شكل الصفحة + التجويد الملوّن ---------- */
+const TJW = { pages: null, loading: null };
+function loadTajweedPages() {
+  if (TJW.pages) return Promise.resolve(TJW.pages);
+  if (TJW.loading) return TJW.loading;
+  TJW.loading = fetch('data/tajweed-pages.json').then(r => r.json())
+    .then(d => { TJW.pages = d; TJW.loading = null; return d; })
+    .catch(() => { TJW.loading = null; return null; });
+  return TJW.loading;
+}
+function paintTajweed() {
+  const on = document.documentElement.dataset.tj === 'on';
+  const wds = mushafInner.querySelectorAll('.wd');
+  if (!on) {
+    wds.forEach(el => { if (el.dataset.tj) { el.textContent = el.textContent; delete el.dataset.tj; } });
+    return;
+  }
+  if (!TJW.pages) return;
+  const arr = TJW.pages[String(state.page)] || [];
+  wds.forEach((el, i) => {
+    if (el.dataset.tj) return;
+    const sp = arr[i];
+    if (!sp || !sp.length) return;
+    const t = el.textContent;
+    let h = '', p = 0;
+    sp.forEach(([a, b, c]) => {
+      const s0 = Math.max(0, Math.min(t.length, a)), e0 = Math.max(s0, Math.min(t.length, b));
+      if (e0 <= p) return;
+      if (s0 > p) h += esc(t.slice(p, s0));
+      h += `<span class="tw-${c}">${esc(t.slice(Math.max(p, s0), e0))}</span>`;
+      p = e0;
+    });
+    if (p < t.length) h += esc(t.slice(p));
+    el.innerHTML = h;
+    el.dataset.tj = '1';
+  });
+}
+async function setTajweed(on) {
+  state.tjOn = !!on;
+  document.documentElement.dataset.tj = on ? 'on' : 'off';
+  write(LS.tj, on ? '1' : '0');
+  const b = document.getElementById('abTajweed');
+  if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on) { await loadTajweedPages(); }
+  paintTajweed();
+}
+function paintStyleButtons() {
+  document.querySelectorAll('#pstylePop [data-pstyle]').forEach(b => {
+    b.classList.toggle('on', b.dataset.pstyle === state.pstyle);
+  });
+}
+function setPStyle(v) {
+  state.pstyle = v === 'mushaf' ? 'mushaf' : 'current';
+  document.documentElement.dataset.pstyle = state.pstyle;
+  write(LS.pstyle, state.pstyle);
+  paintStyleButtons();
+  render();
+  fit();
+  paintTajweed();
+  const p = document.getElementById('pstylePop');
+  if (p) p.hidden = true;
 }
 
 /* ---------- رسم الصفحة ---------- */
@@ -154,6 +223,7 @@ function render() {
     }
   });
   mushafInner.innerHTML = html;
+  mushafInner.dataset.few = lines.length < 15 ? '1' : '0';
   const firstKey = lines.find(l => l.t === 'txt')?.w[0][0] || '1:1';
   const surahNum = surahOf(firstKey);
   const s = state.meta.surahs[surahNum - 1];
@@ -163,6 +233,8 @@ function render() {
   const st = $('#tbType'); if (st) st.textContent = s ? s.type : '';
   const sp = $('#tbPos'); if (sp) sp.textContent = 'صفحة ' + d.p + ' · الجزء ' + d.j;
   $('#bandSurah').textContent = s ? `سورة ${s.short}` : '';
+  const bandPg = document.getElementById('bandPage');
+  if (bandPg) bandPg.textContent = toAr(d.p);
   $('#bandJuz').textContent = `الجزء ${d.j}`;
   $('#pgNum').textContent = d.p;
   const pf = $('#progFill');
@@ -222,7 +294,7 @@ function fit() {
   for (const k of kids) {
     const font = k.dataset.font || 'Hafs';
     const scale = parseFloat(k.dataset.scale || '1');
-    hFactor += scale * 1.85;
+    hFactor += (document.documentElement.dataset.pstyle === 'mushaf' ? 0 : scale * 1.85);
     const plain = k.dataset.plain || '';
     if (!plain) continue;
     m.style.fontFamily = font;
@@ -232,7 +304,7 @@ function fit() {
     const cand = REF * availW / w;
     if (cand < fsW) fsW = cand;
   }
-  const fsH = availH / (hFactor || 1);
+  const fsH = document.documentElement.dataset.pstyle === 'mushaf' ? availH / (15 * 1.85) : availH / (hFactor || 1);
   const zf = (state.zoom || 100) / 100;
   const landFit = window.innerHeight < window.innerWidth && window.innerHeight < 620;
   let fs = (landFit ? Math.max(14, Math.min(24, fsW * 0.995))
@@ -250,6 +322,10 @@ function fit() {
     kids.reduce((a, k) => a + k.offsetHeight, 0) > inner.clientHeight + 1;
   let guard = 0;
   while (overflow() && fs > 7 && guard++ < 70) { fs *= 0.985; apply(fs); }
+  if (document.documentElement.dataset.pstyle === 'mushaf') {
+    let g2 = 0;
+    while (inner.scrollHeight > inner.clientHeight + 1 && fs > 7 && g2++ < 90) { fs *= 0.985; apply(fs); }
+  }
 }
 
 /* ---------- لوحة الآية ---------- */
@@ -511,6 +587,24 @@ function renderMarks() {
 
 /* ---------- الأحداث ---------- */
 function bindUI() {
+  /* شكل الصفحة + التجويد الملوّن */
+  const pBtn = $('#btnPStyle');
+  if (pBtn) pBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = $('#pstylePop');
+    if (p) p.hidden = !p.hidden;
+    paintStyleButtons();
+  });
+  document.querySelectorAll('#pstylePop [data-pstyle]').forEach(b => {
+    b.addEventListener('click', () => setPStyle(b.dataset.pstyle));
+  });
+  const tjBtn = $('#abTajweed');
+  if (tjBtn) tjBtn.addEventListener('click', () => setTajweed(document.documentElement.dataset.tj !== 'on'));
+  document.addEventListener('click', e => {
+    const p = $('#pstylePop');
+    if (p && !p.hidden && !e.target.closest('#pstylePop') && !e.target.closest('#btnPStyle')) p.hidden = true;
+  });
+
   $('#btnPrev').addEventListener('click', () => loadPage(state.page - 1));
   $('#btnNext').addEventListener('click', () => loadPage(state.page + 1));
   const pp = document.getElementById('pillPrev'), pn = document.getElementById('pillNext');
