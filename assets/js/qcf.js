@@ -66,6 +66,7 @@
     if (!inner || !inner.classList.contains('qcf')) return;
     inner.style.height = '';
     inner.style.minHeight = '';
+    inner.style.setProperty('bottom', '6px', 'important');
     const lines = Array.from(inner.querySelectorAll('.ln.qcf'));
     const rows = Array.from(inner.children);
     if (!lines.length) return;
