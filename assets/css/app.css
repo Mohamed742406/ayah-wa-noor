@@ -296,6 +296,8 @@ html[data-theme="dark"] .wbar-x svg{stroke:#d9c39a}
 html[data-theme="dark"] .wd.sel,html[data-theme="dark"] .aw.sel{background:#c9a25e!important;box-shadow:0 0 0 2px #e0be7d!important;color:#1d1710!important}
 html[data-theme="dark"] .wd.on,html[data-theme="dark"] .aw.on{background:rgba(224,190,125,.92)!important;color:#1d1710!important;box-shadow:0 0 0 2px rgba(201,162,94,.6)!important}
 .aw{cursor:pointer;border-radius:4px;transition:background .16s}
+.mushaf-inner .wd,.ayah-text .aw{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.wd.press{background:rgba(169,127,54,.28)!important;border-radius:5px;transition:background .1s}
 .wbar.load .wbar-t{animation:wbarPulse .9s ease-in-out infinite}
 @keyframes wbarPulse{0%,100%{opacity:1}50%{opacity:.4}}
 .wp-toast{position:fixed;left:50%;transform:translate(-50%,8px);bottom:calc(env(safe-area-inset-bottom,0px) + 200px);z-index:61;
