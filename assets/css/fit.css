@@ -106,11 +106,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* لو المقاس محكوم بالطول (شاشة قصيرة): نلغي التمديد المطبعي
    عشان الكلمات تبقى بمسافات طبيعية والآية متتقطعش */
-html[data-justify="off"] .mushaf-inner .ln,
-html[data-justify="off"] .mushaf-inner .ln.short {
+/* كل السطور تتّصف يمين وبنفس العرض (التوسيع بيتحسب لكل سطر بالمسافة بين الكلمات) */
+.mushaf-inner .ln {
   text-align: right !important;
   text-align-last: right !important;
-  word-spacing: normal !important;
 }
 
 /* ============================================================

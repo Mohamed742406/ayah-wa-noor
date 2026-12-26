@@ -354,6 +354,30 @@ function fit() {
     let g2 = 0;
     while (inner.scrollHeight > inner.clientHeight + 1 && fs > 7 && g2++ < 90) { fs *= 0.985; apply(fs); }
   }
+  justifyLines(fs);
+}
+
+/* توسيع كل سطر بنفس الطريقة: مسافة كلمات محسوبة عشان السطر ياخد العرض بالظبط.
+   السطور القصيرة جدًا بس هي اللي تفضل ناقصة (زي آخر سطر في الصفحة). */
+function justifyLines(fs) {
+  const inner = mushafInner;
+  if (!inner) return;
+  const innerW = inner.clientWidth;
+  if (!innerW) return;
+  const kids = Array.from(inner.children).filter(k => k.classList && k.classList.contains('ln'));
+  kids.forEach(k => {
+    k.style.wordSpacing = 'normal';
+    const plain = (k.dataset.plain || '').trim();
+    if (!plain) return;
+    const words = plain.split(/\s+/).length;
+    const gaps = Math.max(1, words - 1);
+    const natural = k.scrollWidth;
+    const need = innerW - natural;
+    if (need <= 0.5) return;
+    const cap = fs * 0.30;
+    const ws = Math.min(cap, need / gaps);
+    if (ws >= 0.08) k.style.wordSpacing = ws.toFixed(2) + 'px';
+  });
 }
 
 /* ---------- لوحة الآية ---------- */
