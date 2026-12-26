@@ -70,7 +70,7 @@
     const rows = Array.from(inner.children);
     if (!lines.length) return;
     const availW = Math.max(60, inner.clientWidth - 2);
-    const availH = Math.max(60, inner.clientHeight - 4);
+    const availH = Math.max(60, inner.clientHeight - 26);
     inner.classList.add('qcf-flex');
     inner.style.setProperty('--qfs', '20px');
     inner.style.setProperty('--qlh', '1.8');

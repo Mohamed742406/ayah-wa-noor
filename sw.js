@@ -6,7 +6,7 @@
    الكاش بيتشال بس بأمر من الشاشة (زر «امسح التنزيلات»)، مش عند التحديث. */
 'use strict';
 
-const V = 'ayn-14';
+const V = 'ayn-15';
 const SHELL = 'shell-' + V;
 const DATA = 'data-' + V;
 const AUDIO = 'audio-v1';
