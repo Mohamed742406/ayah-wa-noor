@@ -127,7 +127,7 @@
   background:linear-gradient(160deg,#fdf8ec,#f5ead2);border:1px solid rgba(138,106,47,.3);
   color:#3b2c10;box-shadow:0 14px 30px -16px rgba(80,55,15,.45);font-family:'Plex Ar',sans-serif}
 .pageplay[hidden]{display:none}
-body.pageplaying .playerbar{display:none}
+body.pageplaying .playerbar,body.pageplaying .autobar,body.pageplaying .recbar{display:none}
 .pageplay .nm{flex:1;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a5f2a}
 .pageplay .nm b{display:block;font-size:12px;font-weight:700;color:#3b2c10}
 .pageplay button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(138,106,47,.3);background:#fffdf6;
@@ -168,7 +168,7 @@ html[data-theme="dark"] .hub-note{background:#241e14;border-color:rgba(201,162,9
   .home-cont .big{font-size:17px}
   #home .home-day .txt{font-size:22px}
   #hubSheet{max-width:760px;margin:0 auto}
-  .pageplay{left:auto;right:16px;width:360px}
+  .pageplay{left:auto;right:16px;width:360px;bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 
 /* لوحة الآية بقت 7 أزرار */
@@ -258,3 +258,29 @@ html[data-theme="dark"] .ayah-jump select{color:#f0e6d2}
   letter-spacing:0;display:inline-grid;place-items:center}
 .pageplay button.pp-t.on{background:#8a6a2f;border-color:#8a6a2f;color:#fff8e7}
 html[data-theme="dark"] .pageplay button.pp-t.on{background:#c9a25e;border-color:#c9a25e;color:#241e12}
+
+/* ---- كارت معنى الكلمة ---- */
+.wordcard{position:fixed;left:10px;right:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:95;
+  background:linear-gradient(165deg,#fffdf6,#f8efdb);border:1px solid rgba(138,106,47,.3);border-radius:18px;
+  box-shadow:0 18px 40px -20px rgba(80,55,15,.5);padding:12px 14px 10px;font-family:'Plex Ar',sans-serif;
+  max-height:46vh;overflow:auto;word-spacing:normal}
+.wordcard .wc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wordcard .wc-top b{font-family:'KFGQPC Hafs','Amiri Quran',serif;font-size:19px;color:#5a4318;word-spacing:normal}
+.wordcard .wc-x{border:0;background:none;color:#8a7452;width:26px;height:26px;display:grid;place-items:center;cursor:pointer}
+.wordcard .wc-x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.wordcard .wc-m{margin:6px 0 2px;font-size:13.5px;line-height:1.9;color:#3f3320}
+.wordcard .wc-m p{margin:0 0 6px}
+.wordcard .wc-btns{display:flex;gap:8px;margin-top:8px}
+.wordcard .wc-btns button{flex:1;height:38px;border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:700;
+  background:#fffdf6;border:1px solid rgba(138,106,47,.3);color:#6b5220;cursor:pointer}
+.wordcard .wc-btns button:first-child{background:#8a6a2f;border-color:#8a6a2f;color:#fff8e7}
+.wordcard .wc-src{margin-top:8px;font-size:10.5px;color:#9a8563;text-align:center}
+html[data-theme="dark"] .wordcard{background:linear-gradient(165deg,#2b2418,#211b12);border-color:rgba(201,162,94,.34)}
+html[data-theme="dark"] .wordcard .wc-top b{color:#e9d7ae}
+html[data-theme="dark"] .wordcard .wc-m{color:#e6dcc6}
+html[data-theme="dark"] .wordcard .wc-btns button{background:#332a1a;border-color:rgba(201,162,94,.36);color:#e3c78d}
+html[data-theme="dark"] .wordcard .wc-btns button:first-child{background:#c9a25e;border-color:#c9a25e;color:#241e12}
+html[data-theme="dark"] .wordcard .wc-src{color:#a89373}
+@media (min-width:820px){ .wordcard{left:auto;right:16px;width:380px;bottom:calc(108px + env(safe-area-inset-bottom))} }
+.wordcard .wc-ref{margin-top:4px;font-size:10.5px;color:#9a8563;text-align:center}
+html[data-theme="dark"] .wordcard .wc-ref{color:#a89373}

@@ -279,6 +279,7 @@
     if (PL.i >= PL.list.length) {
       if (PL.rep === 0) { PL.i = 0; }
       else if (PL.round < PL.rep) { PL.round++; PL.i = 0; }
+      else if (PL.cont) { contNextPage(); return; }
       else { stopPlay(); return; }
     }
     playNext();
@@ -291,6 +292,8 @@
     const rb = barEl.querySelector('#ppRep'), gb = barEl.querySelector('#ppGap'), sub = barEl.querySelector('#ppSub');
     if (rb) { rb.textContent = repLabel(); rb.classList.toggle('on', PL.rep !== 1); }
     if (gb) { gb.textContent = PL.gap ? 'فاصل ' + PL.gap + 'ث' : 'فاصل'; gb.classList.toggle('on', !!PL.gap); }
+    const cb = barEl.querySelector('#ppCont');
+    if (cb) cb.classList.toggle('on', !!PL.cont);
     if (sub) {
       const rounds = PL.rep === 0 ? 'تكرار مستمر' : (PL.rep > 1 ? `مرة ${PL.round} من ${PL.rep}` : 'تلاوة الحصري');
       sub.textContent = rounds;
@@ -302,17 +305,40 @@
     const [s, a] = PL.list[PL.i];
     const au = ensureAudio();
     au.src = ayahUrl(s, a); au.play().catch(() => {});
+    const key = s + ':' + a;
+    if (AY.highlight) AY.highlight(key);
+    scrollAyah(key);
     barShow(`سورة ${surahName(s)} · الآية ${toAr(a)}`);
   }
-  function listenPage() {
+  function buildList() {
     const d = AY.state.data;
-    if (!d) return;
+    if (!d) return [];
     const keys = [];
     (d.L || []).forEach(l => {
       if (l.t !== 'txt') return;
       l.w.forEach(t => { if (!t[2] && keys.indexOf(t[0]) < 0) keys.push(t[0]); });
     });
     PL.list = keys.map(k => k.split(':').map(Number));
+    return PL.list;
+  }
+  function scrollAyah(key) {
+    const root = AY.mushafInner && AY.mushafInner();
+    if (!root) return;
+    const el = root.querySelector('[data-v="' + key + '"]');
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  }
+  async function contNextPage() {
+    const n = (AY.state.page || 1) + 1;
+    if (n > 604) { stopPlay(); return; }
+    await AY.loadPage(n);
+    await new Promise(r => setTimeout(r, 420));
+    if (!PL.on) return;
+    if (!buildList().length) { stopPlay(); return; }
+    PL.i = 0; PL.round = 1;
+    playNext();
+  }
+  function listenPage() {
+    if (!buildList().length) return;
     PL.i = 0; PL.on = true; PL.round = 1;
     playNext();
   }
@@ -333,6 +359,7 @@
         <div class="nm"><b>${esc(text)}</b><span id="ppSub">تلاوة الحصري</span></div>
         <button type="button" class="pp-t" id="ppRep" data-p="rep" aria-label="تكرار">${repLabel()}</button>
         <button type="button" class="pp-t" id="ppGap" data-p="gap" aria-label="فاصل بين الآيات">فاصل</button>
+        <button type="button" class="pp-t" id="ppCont" data-p="cont" aria-label="سماع متصل بين الصفحات">متصل</button>
         <button type="button" data-p="next" aria-label="التالي">${svg('<path d="M6 5l9 7-9 7z"/><rect x="16" y="5" width="2.6" height="14" rx="1"/>')}</button>`;
       document.body.appendChild(barEl);
       barEl.addEventListener('click', e => {
@@ -347,6 +374,7 @@
           PL.gap = PL.gap === 0 ? 2 : PL.gap === 2 ? 4 : 0;
           syncBar(); return;
         }
+        if (b.dataset.p === 'cont') { PL.cont = !PL.cont; syncBar(); return; }
         PL.i++; playNext();
       });
     }
@@ -730,6 +758,9 @@
     }
     // انتقال سريع لسورة/جزء من داخل لوحة الآية
     wireAyahJump();
+    // معاني الكلمات عند الدوس على أي كلمة في الصفحة
+    wireWordTap();
+    setTimeout(() => { lxMap(); }, 2200);
     // الشاشة الافتتاحية
     const h = location.hash || '';
     let seen = false;
@@ -740,6 +771,88 @@
       const m = /#\/?(lex|similar|explore|notes)/.exec(location.hash);
       if (m) openFeature(m[1]);
     });
+  }
+
+  /* ---------------- معنى الكلمة عند الدوس عليها ---------------- */
+  const LX = { map: null, full: null, busy: false };
+  const lxNorm = t => {
+    const n = AY.normAr(String(t || '')).replace(/[\u064B-\u065F]/g, '').replace(/\s+/g, ' ').trim();
+    return n;
+  };
+  const lxVariants = n => {
+    const out = [n];
+    ['وال', 'بال', 'كال', 'فال', 'ال', 'لل'].forEach(p => { if (n.indexOf(p) === 0 && n.length > p.length + 1) out.push(n.slice(p.length)); });
+    ['و', 'ف', 'ب', 'ك', 'ل'].forEach(p => { if (n.indexOf(p) === 0 && n.length > p.length + 1) out.push(n.slice(p.length)); });
+    return out;
+  };
+  function lxMap() {
+    if (LX.map) return Promise.resolve(LX.map);
+    if (!LX.busy) {
+      LX.busy = fetch('data/lexmap.json').then(r => r.json()).then(j => { LX.map = j; return j; }).catch(() => { LX.busy = false; return null; });
+    }
+    return LX.busy;
+  }
+  function lxFull() {
+    if (LX.full) return Promise.resolve(LX.full);
+    return fetch('data/lexicon.json').then(r => r.json()).then(j => { LX.full = j; return j; });
+  }
+  function lxHit(word, nextWords) {
+    if (!LX.map) return null;
+    const n = lxNorm(word);
+    if (!n) return null;
+    for (const v of lxVariants(n)) if (LX.map.w[v]) return LX.map.w[v];
+    for (let L = 4; L >= 2; L--) {
+      const cand = lxNorm([word].concat(nextWords.slice(0, L - 1)).join(' '));
+      if (cand && LX.map.p[cand]) return LX.map.p[cand];
+    }
+    return null;
+  }
+  let wordEl = null;
+  function closeWord() {
+    if (wordEl) { wordEl.remove(); wordEl = null; }
+  }
+  function showWord(wd, key) {
+    lxFull().then(j => {
+      const e = j[key];
+      if (!e) return;
+      closeWord();
+      const card = document.createElement('div');
+      card.className = 'wordcard';
+      card.innerHTML = `<div class="wc-top"><b>${esc(e.w)}</b><button type="button" class="wc-x" aria-label="إغلاق">${svg(IC.close)}</button></div>
+        <div class="wc-m">${(e.m || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>
+        <div class="wc-btns">
+          <button type="button" data-wc="tafsir">تفسير الآية</button>
+          <button type="button" data-wc="listen">اسمع الآية</button>
+        </div>
+        <div class="wc-src">${esc(e.b)}${e.a ? ' · ' + esc(e.a) : ''}</div>
+        ${(e.r && e.r.length) ? `<div class="wc-ref">${(e.r.indexOf(key) >= 0 ? 'المعنى من الآية دي' : 'المعنى من موضع تاني للكلمة')}: ${e.r.slice(0, 3).map(r => { const q = r.split(':'); return esc(surahName(+q[0])) + ' ' + esc(q[1]); }).join(' · ')}${e.r.length > 3 ? ' وغيرها' : ''}</div>` : ''}`;
+      document.body.appendChild(card);
+      wordEl = card;
+      card.addEventListener('click', ev => {
+        if (ev.target.closest('.wc-x')) { closeWord(); return; }
+        const b = ev.target.closest('[data-wc]');
+        if (!b) return;
+        const parts = key.split(':').map(Number);
+        if (b.dataset.wc === 'tafsir') { closeWord(); AY.openAyah(key, 'tafsir'); }
+        else { closeWord(); playAyah(parts[0], parts[1] || 1); }
+      });
+    });
+  }
+  function wireWordTap() {
+    document.addEventListener('click', ev => {
+      if (ev.target.closest && ev.target.closest('.wordcard')) return;
+      const wd = ev.target.closest && ev.target.closest('.wd');
+      if (!wd) { if (wordEl && !ev.target.closest('.wd')) closeWord(); return; }
+      if (!LX.map) return;
+      const key = wd.getAttribute('data-v');
+      const sib = [];
+      let n = wd.nextElementSibling;
+      while (n && sib.length < 3) { if (n.classList.contains('wd')) sib.push(n.textContent); n = n.nextElementSibling; }
+      const hit = lxHit(wd.textContent, sib);
+      if (!hit) return;
+      ev.stopPropagation(); ev.preventDefault();
+      showWord(wd, hit);
+    }, true);
   }
 
   function juzOfPage(n) {
@@ -792,7 +905,7 @@
     syncAyahJump(null);
   }
 
-  window.AYHub = { showHome, hideHome, openFeature, goAyah, listenPage, stopPlay, openNoteEditor, syncAyahJump };
+  window.AYHub = { showHome, hideHome, openFeature, goAyah, listenPage, stopPlay, openNoteEditor, syncAyahJump, _pl: PL };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 0);
 })();
