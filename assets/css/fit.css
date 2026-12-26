@@ -16,3 +16,84 @@
 @media (max-width: 520px) {
   .mushaf-foot { display: none !important; }
 }
+
+/* ============================================================
+   صفحة المصحف بطول الشاشة: مفيش أي حاجة تحت الصفحة.
+   أشرطة (تمرير تلقائي / التلاوة / استماع) بقت لوحة منسدلة فوق الصفحة،
+   بتفتح من زرار عايم على الصفحة نفسها.
+   ============================================================ */
+@media (max-width: 520px) and (orientation: portrait) {
+  html { --tabbar-h: 58px; }
+
+  /* الصفحة تاخد كل المساحة بين الشريط العلوي وشريط التنقل */
+  .stage { padding: 2px 5px !important; }
+
+  /* شكل المصحف: الإطار يملأ الصندوق بالكامل (مش نسبة ثابتة) */
+  html[data-pstyle="mushaf"] .mushaf {
+    aspect-ratio: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* الأشرطة السفلية: لوحة منسدلة فوق الصفحة، مش واخدة مساحة منها */
+  .ctrldrawer {
+    display: block;
+    position: fixed;
+    left: 0; right: 0;
+    bottom: var(--tabbar-h);
+    z-index: 72;
+    background: var(--card, #fdf8ec);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -14px 34px -20px rgba(40, 28, 8, .55);
+    padding-bottom: 6px;
+    transform: translateY(calc(100% + 60px));
+    transition: transform .26s ease;
+    max-height: 62vh;
+    overflow-y: auto;
+  }
+  .ctrldrawer::before {
+    content: '';
+    display: block;
+    height: 16px;
+    background: linear-gradient(var(--line, rgba(0,0,0,.12)), transparent) center/34px 4px no-repeat;
+    border-radius: 999px;
+    margin: 2px auto 2px;
+    width: 46px;
+  }
+  html[data-ctrl="open"] .ctrldrawer { transform: translateY(0); }
+
+  /* الزراير العايمة على الصفحة */
+  .pagefabs {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(var(--tabbar-h) + 4px);
+    z-index: 74;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    pointer-events: none;
+  }
+  .pagefabs[hidden] { display: none !important; }
+  .pfab {
+    pointer-events: auto;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(138,106,47,.32);
+    background: rgba(253,248,236,.92);
+    color: #7d5f2a;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 18px -12px rgba(50,35,10,.75);
+    backdrop-filter: blur(6px);
+    opacity: .8;
+  }
+  .pfab svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pfab.play { background: #8a6a2f; border-color: #8a6a2f; color: #fdf7e9; }
+  .pfab.play svg { fill: currentColor; stroke: none; }
+  html[data-theme="dark"] .pfab { background: rgba(34,28,18,.92); color: #d9c49a; border-color: rgba(201,162,94,.35); }
+  html[data-theme="dark"] .pfab.play { background: #c9a25e; border-color: #c9a25e; color: #241d10; }
+  html[data-theme="dark"] .ctrldrawer { background: #201a11; }
+  html[data-ctrl="open"] .pagefabs { opacity: 0; pointer-events: none; }
+}
+.pfab.play.on svg { fill: currentColor; stroke: none; }

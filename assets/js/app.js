@@ -340,7 +340,7 @@ function fit() {
     kids.reduce((a, k) => a + k.offsetHeight, 0) > inner.clientHeight + 1;
   let guard = 0;
   while (overflow() && fs > 7 && guard++ < 70) { fs *= 0.985; apply(fs); }
-  if (document.documentElement.dataset.pstyle === 'mushaf') {
+  {
     let g2 = 0;
     while (inner.scrollHeight > inner.clientHeight + 1 && fs > 7 && g2++ < 90) { fs *= 0.985; apply(fs); }
   }

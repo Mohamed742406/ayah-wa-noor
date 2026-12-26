@@ -6,7 +6,7 @@
    الكاش بيتشال بس بأمر من الشاشة (زر «امسح التنزيلات»)، مش عند التحديث. */
 'use strict';
 
-const V = 'ayn-5';
+const V = 'ayn-6';
 const SHELL = 'shell-' + V;
 const DATA = 'data-' + V;
 const AUDIO = 'audio-v1';
@@ -39,6 +39,7 @@ const SHELL_FILES = [
   'assets/js/hifz.js',
   'assets/js/hub.js',
   'assets/js/offline.js',
+  'assets/js/fitpage.js',
   'assets/js/bg.js',
   'assets/js/ibadat.js',
   'assets/js/settings.js',

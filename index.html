@@ -49,7 +49,7 @@
       <i class="dot" id="notifDot" hidden></i>
     </button>
     <button class="icon-btn" id="btnTheme" type="button" aria-label="الإعدادات">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
     </button>
   </header>
 
@@ -80,6 +80,7 @@
 
   <div class="progress"><span id="progFill"></span></div>
 
+  <div class="ctrldrawer" id="ctrlDrawer">
   <section class="autobar" id="autoBar">
     <button class="ab-on" id="abToggle" type="button" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M8.5 15.5L12 19l3.5-3.5M8.5 8.5L12 5l3.5 3.5"/></svg>
@@ -118,7 +119,7 @@
   <section class="recbar" id="recBar">
     <div class="recbar-row">
       <button class="rb-btn" id="rbGear" type="button" aria-label="إعدادات التلاوة">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       </button>
       <span class="recbar-name"><b id="recName">الفاتحة · الآية 1</b><span id="recSub">محمود خليل الحصري · مرتل</span></span>
       <div class="rb-speed">
@@ -166,6 +167,17 @@
     </div>
   </section>
 
+  </div>
+
+  <div class="pagefabs" id="pageFabs" hidden>
+    <button class="pfab" id="fabCtrl" type="button" aria-label="أدوات الصفحة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    </button>
+    <button class="pfab play" id="fabPlay" type="button" aria-label="تشغيل/إيقاف">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>
+    </button>
+  </div>
+
   <nav class="tabbar" id="tabbar">
     <button class="tb-item on" data-nav="mushaf" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
@@ -188,7 +200,7 @@
       <span>الحفظ</span>
     </button>
     <button class="tb-item" id="navSettings" data-nav="settings" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       <span>الإعدادات</span>
     </button>
     <button class="tb-item" data-nav="more" type="button">
@@ -361,7 +373,7 @@
     </button>
     <div class="rd-title">القارئ</div>
     <button class="icon-btn ghost" id="rdGear" type="button" aria-label="الإعدادات">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
     </button>
   </div>
   <div class="rd-scroll" id="rdScroll">
@@ -593,5 +605,6 @@
 <script src="assets/js/settings.js" defer></script>
 <script src="assets/js/ibadat.js" defer></script>
 <script src="assets/js/offline.js" defer></script>
+<script src="assets/js/fitpage.js" defer></script>
 </body>
 </html>
