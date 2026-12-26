@@ -147,6 +147,19 @@
     paint();
   }
 
+  async function hardRefresh() {
+    toast('بيحدّث… الصفحة هتفتح تاني لوحدها');
+    try {
+      if (navigator.serviceWorker) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      const names = await caches.keys();
+      await Promise.all(names.filter(n => n.indexOf('shell-') === 0).map(n => caches.delete(n)));
+    } catch (e) {}
+    setTimeout(() => location.reload(), 400);
+  }
+
   async function clearAll() {
     if (!confirm('تمسح كل التلاوة والنص اللي متحمّل؟')) return;
     if (window.caches) { await caches.delete(C_AUDIO); await caches.delete('data-ayn-3'); }
@@ -189,6 +202,10 @@
         <div class="off-row">
           <button class="off-btn gold" id="offInstall" type="button">ثبّت آية ونور</button>
           <span class="off-state" id="offInstallState">${installState()}</span>
+        </div>
+        <div class="off-row" style="margin-top:8px">
+          <button class="off-btn ghost" id="offRefresh" type="button">حدّث التطبيق</button>
+          <span class="off-state">لو حاسس إن نسخة قديمة ظاهرة عندك</span>
         </div>
       </div>
 
@@ -306,6 +323,7 @@
       if (e.target.closest('#offText')) { if (!JOB) downloadText(); return; }
       if (e.target.closest('#offModel')) { const s = $('#offModelState'); if (s) { s.dataset.busy = '1'; } downloadModel(); return; }
       if (e.target.closest('#offClear')) { clearAll(); return; }
+      if (e.target.closest('#offRefresh')) { hardRefresh(); return; }
       const d = e.target.closest('[data-del]');
       if (d) { clearSurah(parseInt(d.dataset.del, 10)); return; }
     });
