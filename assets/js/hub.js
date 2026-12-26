@@ -107,6 +107,7 @@
             <div class="home-hero">
               <i class="orn"></i>
               <h1>اقرأ <em>آية</em> تنوّر</h1>
+              <div class="hero-motto"><i></i><span>خير الناس أنفعهم للناس</span><i></i></div>
               <p>مصحف المدينة كاملًا بخط مجمع الملك فهد، وتلاوة الحصري، وتفسير ميسّر ومعاني الكلمات في مكان واحد.</p>
             </div>
             <div id="homeCont"></div>
