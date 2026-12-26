@@ -204,6 +204,14 @@
 <section class="sheet" id="ayahSheet" aria-hidden="true">
   <div class="grip"></div>
   <div class="sheet-top">
+    <div class="ayah-nav">
+      <button class="icon-btn ghost" id="ayahPrev" type="button" aria-label="الآية السابقة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="icon-btn ghost" id="ayahNext" type="button" aria-label="الآية التالية">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
     <div class="ayah-ref" id="ayahRef">—</div>
     <button class="icon-btn ghost" id="ayahClose" type="button" aria-label="إغلاق">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -229,6 +237,14 @@
     <button class="act" data-act="bookmark" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>علامة</span>
     </button>
+  </div>
+  <div class="ayah-jump" id="ayahJump">
+    <label class="aj"><span>السورة</span>
+      <select id="ajSurah" aria-label="انتقل إلى سورة"></select>
+    </label>
+    <label class="aj"><span>الجزء</span>
+      <select id="ajJuz" aria-label="انتقل إلى جزء"></select>
+    </label>
   </div>
   <div class="ayah-body" id="ayahBody"></div>
   <div class="player" id="player" hidden>

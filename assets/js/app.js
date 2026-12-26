@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj' };
+const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj', tafsir: 'mushaf.tafsir' };
 
 /* القراء المتاحون: كل قارئ له معرّفه على CDN شبكة إسلاميك نتورك ومعدل البِت المتاح له */
 const RECITERS = [
@@ -98,6 +98,7 @@ async function loadPage(n, force = false) {
   state.data = d;
   render();
   write(LS.page, n);
+  if (window.AYKhatma) { try { window.AYKhatma.page(n); } catch (e) {} }
   const pgp = document.getElementById('pgProg');
   if (pgp) pgp.style.width = (n / TOTAL * 100).toFixed(1) + '%';
   try { history.replaceState(null, '', `#p=${n}`); } catch (e) {}
@@ -348,10 +349,54 @@ function verseData(key) {
   }
   return out;
 }
+
+/* ---------- التنقل بين الآيات من لوحة الآية ---------- */
+const AYP = { map: null, loading: null };
+function ayahPageMap() {
+  if (AYP.map) return Promise.resolve(AYP.map);
+  if (AYP.loading) return AYP.loading;
+  AYP.loading = fetch('data/ayahpage.json').then(r => r.json())
+    .then(d => { AYP.map = d; AYP.loading = null; return d; })
+    .catch(() => { AYP.loading = null; return {}; });
+  return AYP.loading;
+}
+function stepAyah(key, dir) {
+  const [s, a] = key.split(':').map(Number);
+  const meta = state.meta.surahs;
+  let ns = s, na = a + dir;
+  if (na < 1) { ns = s - 1; if (ns < 1) return null; na = meta[ns - 1].ayahs; }
+  if (na > meta[s - 1].ayahs) { ns = s + 1; if (ns > 114) return null; na = 1; }
+  return ns + ':' + na;
+}
+async function gotoAyah(key) {
+  const map = await ayahPageMap();
+  const pg = map[key];
+  if (pg && pg !== state.page) await loadPage(pg);
+  openAyah(key, undefined, true);
+  const el = $$('[data-v]', mushafInner).find(e => e.dataset.v === key && e.classList.contains('wd'));
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function wireAyahNav() {
+  const pv = document.getElementById('ayahPrev'), nx = document.getElementById('ayahNext');
+  const go = dir => { if (!state.verse) return; const k = stepAyah(state.verse, dir); if (k) gotoAyah(k); };
+  if (pv) pv.addEventListener('click', () => go(-1));
+  if (nx) nx.addEventListener('click', () => go(1));
+  const body = document.getElementById('ayahBody');
+  if (body && !body._tfWired) {
+    body._tfWired = 1;
+    body.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-tf]');
+      if (!b) return;
+      TF.id = b.dataset.tf; write(LS.tafsir, TF.id); renderBody();
+    });
+  }
+}
+
 function highlight(key) {
   $$('[data-v]', mushafInner).forEach(el => el.classList.toggle('hl', el.dataset.v === key));
 }
-function openAyah(key, action) {
+function openAyah(key, action, retried) {
+  if (!retried && !verseTokens(key).length) { gotoAyah(key); return; }
   state.verse = key;
   highlight(key);
   const toks = verseTokens(key);
@@ -385,6 +430,39 @@ function copyVerse() {
     ta.remove(); done();
   }
 }
+const TAFSIRS = [
+  { id: 'muyassar', name: 'الميسّر', src: 'التفسير الميسّر، مجمع الملك فهد لطباعة المصحف الشريف' },
+  { id: 'jalalayn', name: 'الجلالين', src: 'تفسير الجلالين، جلال الدين المحلي وجلال الدين السيوطي' }
+];
+const TF = { id: read(LS.tafsir, 'muyassar'), cache: null, loading: null };
+if (!TAFSIRS.some(t => t.id === TF.id)) TF.id = 'muyassar';
+function tfPick() {
+  return '<div class="tf-pick">' + TAFSIRS.map(t =>
+    `<button class="tf-b${TF.id === t.id ? ' on' : ''}" type="button" data-tf="${t.id}">${t.name}</button>`).join('') + '</div>';
+}
+function loadJalalayn() {
+  if (TF.cache) return Promise.resolve(TF.cache);
+  if (!TF.loading) {
+    TF.loading = fetch('data/tafsir-jalalayn.json').then(r => r.json())
+      .then(j => { TF.cache = j; return j; }).catch(() => { TF.loading = null; return null; });
+  }
+  return TF.loading;
+}
+function tafBody(key) {
+  const src = TAFSIRS.find(t => t.id === TF.id) || TAFSIRS[0];
+  if (TF.id === 'jalalayn') {
+    return loadJalalayn().then(j => {
+      const t = j && j[key];
+      return t
+        ? `<p>${esc(t).replace(/\n\n/g, '</p><p>')}</p><div class="src-line">المصدر: ${src.src}</div>`
+        : '<div class="empty">مفيش نص للآية دي في تفسير الجلالين.</div>';
+    });
+  }
+  const d = verseData(key), t = d && d.t;
+  return Promise.resolve(t
+    ? `<p>${esc(ld(t)).replace(/\n\n/g, '</p><p>')}</p><div class="src-line">المصدر: ${src.src}</div>`
+    : '<div class="empty">لا يوجد تفسير لهذه الآية في هذا المصدر.</div>');
+}
 function setAction(a) {
   state.action = a;
   $$('#ayahActions .act').forEach(b => b.classList.toggle('on', b.dataset.act === a));
@@ -409,10 +487,11 @@ function renderBody() {
     return;
   }
   if (a === 'tafsir') {
-    const t = d.t;
-    body.innerHTML = t
-      ? `<h4>التفسير الميسر</h4><p>${esc(ld(t)).replace(/\n\n/g, '</p><p>')}</p><div class="src-line">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف</div>`
-      : '<div class="empty">لا يوجد تفسير لهذه الآية في المصدر.</div>';
+    body.innerHTML = tfPick() + '<div class="tf-wait">بيت حمّل التفسير…</div>';
+    tafBody(key).then(html => {
+      if (state.verse !== key || state.action !== 'tafsir') return;
+      body.innerHTML = tfPick() + html;
+    });
     return;
   }
   if (a === 'words') {
@@ -623,6 +702,7 @@ function bindUI() {
   $('#btnMarks').addEventListener('click', () => { if (window.AY && AY.openNotifs) AY.openNotifs(); else { renderMarks(); openSheet('marksSheet'); } });
   $('#btnTheme').addEventListener('click', () => { if (window.AY && AY.openSettings) AY.openSettings(); });
   $('#ayahClose').addEventListener('click', closeSheet);
+  wireAyahNav();
   $('#indexClose').addEventListener('click', closeSheet);
   $('#marksClose').addEventListener('click', closeSheet);
   $('#tajClose').addEventListener('click', closeSheet);
@@ -720,6 +800,11 @@ function bindUI() {
   window.addEventListener('resize', () => { sizePage(); });
   window.addEventListener('orientationchange', () => { setTimeout(() => { sizePage(); }, 260); });
   window.addEventListener('keydown', e => {
+    const sheetOpen = document.getElementById('ayahSheet')?.getAttribute('aria-hidden') === 'false';
+    if (sheetOpen) {
+      if (e.key === 'ArrowLeft') { const k = state.verse && stepAyah(state.verse, 1); if (k) gotoAyah(k); return; }
+      if (e.key === 'ArrowRight') { const k = state.verse && stepAyah(state.verse, -1); if (k) gotoAyah(k); return; }
+    }
     if (e.key === 'ArrowLeft') loadPage(state.page + 1);
     if (e.key === 'ArrowRight') loadPage(state.page - 1);
     if (e.key === 'Escape') closeSheet();

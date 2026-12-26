@@ -189,3 +189,72 @@ html[data-theme="dark"] .hub-note{background:#241e14;border-color:rgba(201,162,9
 
 /* English digits in the page band and footer (UI font instead of the mushaf font) */
 #bandPage,#pgFoot{font-family:'Plex Ar',sans-serif}
+
+/* ---- ورد الختمة ---- */
+.home-khatma{margin:10px 0 4px;padding:13px 14px;border-radius:18px;background:linear-gradient(165deg,#fffdf6,#f7eed8);
+  border:1px solid rgba(201,162,94,.5);box-shadow:0 10px 24px -18px rgba(80,55,15,.5);font-family:'Plex Ar',sans-serif}
+.home-khatma:empty{display:none}
+.kh-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kh-top b{font-size:13.5px;color:#3b2c10}
+.kh-streak{font-size:10.5px;color:#8a6a2f;background:#f3e6c8;border:1px solid rgba(201,162,94,.5);padding:3px 9px;border-radius:999px}
+.kh-line{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:#7a5f2a}
+.kh-num{font-size:18px;font-weight:700;color:#8a6a2f;letter-spacing:-.02em}
+.kh-bar{height:6px;border-radius:999px;background:#e9dcbe;margin:8px 0 10px;overflow:hidden}
+.kh-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#b98f45,#8a6a2f)}
+.kh-per{display:flex;gap:6px;margin-bottom:10px}
+.kh-per button{flex:1;height:30px;border-radius:10px;border:1px solid rgba(138,106,47,.28);background:#fffdf6;color:#7a5f2a;
+  font:600 11px/1 'Plex Ar',sans-serif;cursor:pointer}
+.kh-per button.on{background:#8a6a2f;border-color:#8a6a2f;color:#fdf6e4}
+.kh-row{display:flex;align-items:center;gap:8px}
+.kh-go{flex:1;height:38px;border-radius:12px;border:none;background:#8a6a2f;color:#fdf6e4;font:700 12.5px/1 'Plex Ar',sans-serif;cursor:pointer}
+.kh-tot{font-size:10.5px;color:#9a8763;white-space:nowrap}
+html[data-theme="dark"] .home-khatma{background:linear-gradient(165deg,#241e14,#1c1710);border-color:rgba(201,162,94,.32)}
+html[data-theme="dark"] .kh-top b{color:#f0e4c8}
+html[data-theme="dark"] .kh-line{color:#a89373}
+html[data-theme="dark"] .kh-per button{background:#2b2418;border-color:rgba(201,162,94,.3);color:#d9b877}
+html[data-theme="dark"] .kh-per button.on{background:#c9a25e;border-color:#c9a25e;color:#241e14}
+html[data-theme="dark"] .kh-bar{background:#3a3122}
+
+/* ---- أسهم التنقل بين الآيات ---- */
+.ayah-nav{display:flex;gap:2px}
+.ayah-nav .icon-btn{width:32px;height:32px}
+.ayah-nav .icon-btn svg{width:18px;height:18px;stroke:#8a6a2f;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:820px){ .only-phone{display:none !important} }
+@media (max-width:819px){ .only-pc{display:none !important} }
+
+/* ---- home surah index (desktop left column) ---- */
+.home-jump{margin-top:14px}
+.home-jump-q{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid rgba(138,106,47,.22);
+  background:#fffdf6;color:#4a3a20;font-family:inherit;font-size:13.5px;outline:none}
+.home-jump-q:focus{border-color:rgba(138,106,47,.45);box-shadow:0 0 0 3px rgba(201,162,94,.14)}
+.home-jump-list{margin-top:10px;max-height:300px;overflow:auto;border-radius:16px;background:rgba(255,253,246,.72);
+  border:1px solid rgba(138,106,47,.14);padding:6px}
+.hj-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:11px;background:none;
+  font-family:inherit;font-size:13.5px;color:#3f3320;cursor:pointer;text-align:right}
+.hj-row:hover{background:rgba(201,162,94,.14)}
+.hj-n{min-width:26px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(201,162,94,.16);
+  font-size:11.5px;color:#8a6a2f}
+.hj-nm{flex:1;font-family:'KFGQPC Hafs','Amiri Quran',serif;font-size:15px}
+.hj-p{font-size:11.5px;color:#8a7452}
+.hj-empty{padding:14px;text-align:center;font-size:12.5px;color:#8a7452}
+html[data-theme="dark"] .home-jump-q,html[data-theme="dark"] .home-jump-list{background:#241e14;border-color:rgba(201,162,94,.3);color:#e8dcc4}
+html[data-theme="dark"] .hj-row{color:#e8dcc4}
+html[data-theme="dark"] .hj-row:hover{background:rgba(201,162,94,.18)}
+
+/* ---- ayah panel quick jump ---- */
+.ayah-jump{display:flex;gap:10px;margin:12px 0 4px}
+.ayah-jump .aj{flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;
+  background:rgba(255,253,246,.9);border:1px solid rgba(138,106,47,.18);font-size:12px;color:#8a7452}
+.ayah-jump .aj span{flex:none}
+.ayah-jump select{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:13px;color:#3f3320;
+  outline:none;text-align:right;-webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#a58c5e 50%),linear-gradient(135deg,#a58c5e 50%,transparent 50%);
+  background-position:calc(0% + 3px) 52%,calc(0% + 7px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-left:12px}
+html[data-theme="dark"] .ayah-jump .aj{background:#241e14;border-color:rgba(201,162,94,.28);color:#b7a586}
+html[data-theme="dark"] .ayah-jump select{color:#f0e6d2}
+
+/* أزرار التكرار والفاصل في مشغل الصفحة */
+.pageplay button.pp-t{width:auto;min-width:34px;padding:0 8px;font-family:inherit;font-size:11.5px;font-weight:700;
+  letter-spacing:0;display:inline-grid;place-items:center}
+.pageplay button.pp-t.on{background:#8a6a2f;border-color:#8a6a2f;color:#fff8e7}
+html[data-theme="dark"] .pageplay button.pp-t.on{background:#c9a25e;border-color:#c9a25e;color:#241e12}
