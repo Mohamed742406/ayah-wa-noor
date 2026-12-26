@@ -1,7 +1,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj', tafsir: 'mushaf.tafsir', rw: 'mushaf.rw' };
+const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj', tafsir: 'mushaf.tafsir', rw: 'mushaf.rw', clean: 'mushaf.clean' };
 
 /* القراء: القائمة الموحّدة في reciters.js (مرتل / مجود / تعليمي) */
 const RECITERS = window.REC.list;
@@ -14,7 +14,7 @@ const anumHTML = (key, extra = '') => {
 };
 const TOTAL = 604;
 
-const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100, pstyle: 'current', tjOn: false, rw: 'hafs' };
+const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100, pstyle: 'current', tjOn: false, rw: 'hafs', clean: false };
 
 const mushaf = $('#mushaf'), mushafInner = $('#mushafInner'), loader = $('#loader');
 
@@ -52,6 +52,8 @@ async function init() {
   const hRw = parseHash().rw;
   state.rw = (window.RW && window.RW.get(hRw || read(LS.rw, 'hafs')).id) || 'hafs';
   document.documentElement.dataset.rw = state.rw;
+  state.clean = read(LS.clean, '0') === '1';
+  document.documentElement.dataset.clean = state.clean ? 'on' : 'off';
   const rwChip = document.getElementById('rwName');
   if (rwChip && window.RW) rwChip.textContent = window.RW.get(state.rw).short;
   const saved = parseInt(read(window.RWP ? window.RWP.pageKey() : LS.page, 1), 10);
@@ -76,6 +78,7 @@ function parseHash() {
 /* ---------- تحميل الصفحة ---------- */
 async function loadPage(n, force = false) {
   if (state.rw !== 'hafs' && window.RWP) return window.RWP.load(n);
+  const prevPage = state.page;
   n = Math.min(TOTAL, Math.max(1, n));
   if (n === state.page && state.data && !force) return;
   state.page = n;
@@ -95,12 +98,20 @@ async function loadPage(n, force = false) {
   }
   state.data = d;
   render();
+  if (!force && Math.abs(n - prevPage) === 1) pageTurn(n > prevPage ? 1 : -1);
   write(LS.page, n);
   if (window.AYKhatma) { try { window.AYKhatma.page(n); } catch (e) {} }
   const pgp = document.getElementById('pgProg');
   if (pgp) pgp.style.width = (n / TOTAL * 100).toFixed(1) + '%';
   try { history.replaceState(null, '', `#p=${n}`); } catch (e) {}
   prefetch(n + 1); prefetch(n - 1);
+}
+
+function pageTurn(dir) {
+  const inner = mushafInner;
+  inner.style.animation = 'none';
+  void inner.offsetWidth;
+  inner.style.animation = (dir > 0 ? 'turnNext .19s ease-out' : 'turnPrev .19s ease-out');
 }
 
 function prefetch(n) {
@@ -762,6 +773,12 @@ function bindUI() {
     if (a === 'copy') { copyVerse(); return; }
     setAction(a);
   });
+  const mushafEl = $('#mushaf');
+  if (mushafEl) mushafEl.addEventListener('click', e => {
+    if (e.target.closest('[data-v]')) return;
+    if (document.documentElement.dataset.hide === 'on') return;
+    setClean(!state.clean);
+  });
   $('#ppBtn').addEventListener('click', () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
   $('#ayahBody').addEventListener('click', e => {
     const b = e.target.closest('[data-rec]'); if (!b) return;
@@ -842,6 +859,14 @@ function bindUI() {
   }, { passive: true });
 }
 
+/* وضع القراءة الصافي: يخفي كل الشرائط السفلية ويخلي الصفحة تاخد الشاشة */
+function setClean(on) {
+  state.clean = !!on;
+  write(LS.clean, state.clean ? '1' : '0');
+  document.documentElement.dataset.clean = state.clean ? 'on' : 'off';
+  requestAnimationFrame(() => { sizePage(); setTimeout(() => fit(), 60); });
+}
+
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   write(LS.theme, t);
@@ -857,7 +882,7 @@ window.AY = {
   state, LS, read, write, RECITERS, esc, toAr, ld, normAr, anumHTML, renderBody,
   loadPage: (n) => loadPage(n),
   highlight: (k) => highlight(k),
-  surahOf, ayahOf, openSheet, closeSheet, fit: () => fit(), setTheme,
+  surahOf, ayahOf, openSheet, closeSheet, fit: () => fit(), setTheme, setClean, sizePage,
   mushafInner: () => mushafInner,
   openAyah: (k, a) => openAyah(k, a)
 };

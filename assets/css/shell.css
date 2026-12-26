@@ -286,3 +286,15 @@ html[data-design="5"] .ayah-actions{grid-template-columns:repeat(6,1fr)}
   .recbar-name b{font-size:11.5px}
   .zoom-pop{top:calc(70px + env(safe-area-inset-top))}
 }
+
+/* وضع القراءة الصافي: الشرائط السفلية كلها تختفي والصفحة تاخد الشاشة */
+html[data-design="5"][data-clean="on"] .toolbar,
+html[data-design="5"][data-clean="on"] .autobar,
+html[data-design="5"][data-clean="on"] .playerbar,
+html[data-design="5"][data-clean="on"] .recbar,
+html[data-design="5"][data-clean="on"] .tabbar{display:none !important}
+html[data-design="5"][data-clean="on"] .stage{padding-top:4px;padding-bottom:4px}
+
+/* حركة تقليب الصفحة: الصفحة الجديدة تيجي من ناحية سحب الإيد */
+@keyframes turnNext{from{transform:translateX(22px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes turnPrev{from{transform:translateX(-22px);opacity:.35}to{transform:none;opacity:1}}
