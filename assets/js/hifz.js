@@ -72,6 +72,7 @@
   let blank = null;     // {k, words, blanks, picks, opts}
   let rec = null;       // {k, url, recorder, chunks, state}
   let pgm = null;       // تسميع صفحة: {page, keys, i, all, rec:{...}}
+  let loadingPage = false;
 
   function head(html) { return html; }
 
@@ -207,7 +208,7 @@
       <div class="hz-h">تسميع الصفحة</div>
       <div class="hz-big-ttl">اقرأ الصفحة من حفظك والصفحة مخفية</div>
       <div class="hz-big-sub">بتفتح على صفحة ${toAr(state.page || 1)} اللي انت واقف عليها في المصحف. كل ما تخلص آية دوس الزرار فتظهر آية واحدة بس، ولما تخلص الصفحة كلها تظهر كاملة. التسجيل بيبدأ معاك من الأول وتقدر تسمعه في الآخر وتقارنه بتلاوة الشيخ.</div>
-      <button class="hz-bigbtn" data-act="pagestart" type="button">ابدأ التسميع</button>
+      <button class="hz-bigbtn" data-act="pagestart" type="button"${loadingPage ? ' disabled' : ''}>${loadingPage ? 'بيفتح الصفحة…' : 'ابدأ التسميع'}</button>
       <button class="hz-link" data-act="recite1" type="button">أو تسميع آية واحدة بس</button>
     </div>`;
   }
@@ -241,18 +242,205 @@
   }
   async function startPageMem() {
     const page = state.page || 1;
+    loadingPage = true; render();
     await A.loadPage(page);
     await new Promise(r => setTimeout(r, 420));
     const keys = pageKeysOf((A.state && A.state.data) || {});
     if (!keys.length) { alert('الصفحة دي مش محمّلة. افتح المصحف على صفحة تانية وجرب.'); return; }
     await ayat();
-    pgm = { page, keys, i: -1, all: false, rec: { state: 'idle', url: null, media: null, chunks: [] } };
+    loadingPage = false;
+    const flat = [], starts = [];
+    keys.forEach((k, ai) => {
+      starts.push(flat.length);
+      atxt(k).split(/\s+/).filter(Boolean).forEach(w => flat.push({ ai, w }));
+    });
+    pgm = { page, keys, i: -1, all: false, flat, starts, ptr: -1, speech: 'off',
+      rec: { state: 'idle', url: null, media: null, chunks: [] } };
     render();
     startPageRec();
   }
+  /* ---------- التعرف على الكلام: كشف الكلمة بكلمة ---------- */
+  function normWord(w) {
+    return String(w || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[^\u0621-\u064A]/g, '');
+  }
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function wordMatches(said, expected) {
+    if (!said || !expected) return false;
+    if (said === expected) return true;
+    const d = lev(said, expected);
+    if (d <= 2) return true;
+    const short = Math.min(said.length, expected.length);
+    if (short >= 3 && (said.startsWith(expected) || expected.startsWith(said))) return true;
+    return false;
+  }
+  function speechSay(text) {
+    if (!pgm) return;
+    const toks = String(text || '').split(/\s+/).map(normWord).filter(Boolean);
+    if (!toks.length) return;
+    let moved = false;
+    for (let ti = 0; ti < toks.length; ti++) {
+      const tok = toks[ti];
+      const near = ti === 0 ? 4 : 3;
+      let hit = -1;
+      for (let step = 1; step <= near; step++) {
+        const idx = pgm.ptr + step;
+        if (idx >= pgm.flat.length) break;
+        if (wordMatches(tok, normWord(pgm.flat[idx].w))) { hit = idx; break; }
+      }
+      /* لو أول كلمة في الجملة بعيدة (الكلام سبق المؤشر) ندوّر قدامها شوية بمطابقة أدق */
+      if (hit < 0 && ti === 0) {
+        const n0 = normWord(tok);
+        for (let step = 5; step <= 14; step++) {
+          const idx = pgm.ptr + step;
+          if (idx >= pgm.flat.length) break;
+          const exp = normWord(pgm.flat[idx].w);
+          if (n0 === exp || lev(n0, exp) <= 1) { hit = idx; break; }
+        }
+      }
+      if (hit >= 0) { pgm.ptr = hit; moved = true; }
+    }
+    if (moved) {
+      const ai = pgm.flat[pgm.ptr].ai;
+      if (ai !== pgm.i) pgm.i = ai;
+      render();
+    }
+  }
+  function startSpeech() {
+    if (!pgm) return;
+    /* المحرك المحلي (موديل قرآن في المتصفح) هو الأساس */
+    if (window.AYASR && pgm.rec && pgm.rec.stream) {
+      pgm.speech = 'local';
+      const lab = () => document.getElementById('hzVad');
+      window.AYASR.start(pgm.rec.stream, txt => speechSay(txt), st => {
+        const l = lab();
+        if (st === 'loading' && l) l.textContent = 'بنجهز محرك التعرف على التلاوة (مرة واحدة، حوالي 60 ميجا)…';
+        if (st === 'ready' && l) l.textContent = 'محرك التعرف جاهز، اقرأ براحتك.';
+        if (st === 'error') { startWebSpeech(); }
+      });
+      return;
+    }
+    startWebSpeech();
+  }
+  function startWebSpeech() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!pgm) return;
+    if (!SR) { pgm.speech = 'unsupported'; return; }
+    try {
+      const rec = new SR();
+      rec.lang = 'ar-SA';
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = ev => {
+        let txt = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ' ' + ev.results[i][0].transcript;
+        speechSay(txt);
+      };
+      rec.onerror = ev => {
+        const e = ev && ev.error;
+        pgm.speech = (e === 'network' || e === 'service-not-allowed' || e === 'not-allowed') ? 'fallback' : pgm.speech;
+        if (pgm.speech === 'fallback') { const l = document.getElementById('hzVad'); if (l) l.textContent = 'التعرف على الكلام مش متاح، بنكشف السكوت بدله.'; }
+      };
+      rec.onend = () => { if (pgm && pgm.rec.state === 'rec' && pgm.speech === 'on') { try { rec.start(); } catch (e) {} } };
+      rec.start();
+      pgm.speech = 'on';
+      pgm.sr = rec;
+    } catch (e) { pgm.speech = 'unsupported'; }
+  }
+  function stopSpeech() {
+    if (!pgm) return;
+    try { if (pgm.sr) pgm.sr.onend = null, pgm.sr.stop(); } catch (e) {}
+    pgm.sr = null;
+  }
+
+  /* كشف الصوت: أول ما يسكت بعد ما قرأ، تظهر الآية اللي بعدها لوحدها */
+  const VAD_TH = 0.045;
+  const VAD_SIL = 1200;
+  function startVad(stream) {
+    const r = pgm && pgm.rec;
+    if (!r || !stream) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { r.vad = 'unsupported'; return; }
+      r.ac = new AC();
+      r.an = r.ac.createAnalyser();
+      r.an.fftSize = 1024;
+      r.srcNode = r.ac.createMediaStreamSource(stream);
+      r.srcNode.connect(r.an);
+      if (r.ac.state === 'suspended') { try { r.ac.resume(); } catch (e) {} }
+      r.lastVoice = 0; r.spoke = false; r.vad = 'on';
+      vadTick();
+    } catch (e) { r.vad = 'error'; }
+  }
+  function stopVad() {
+    const r = pgm && pgm.rec;
+    if (!r) return;
+    if (r.vadRaf) { cancelAnimationFrame(r.vadRaf); r.vadRaf = 0; }
+    try { if (r.srcNode) r.srcNode.disconnect(); } catch (e) {}
+    try { if (r.ac && r.ac.state !== 'closed') r.ac.close(); } catch (e) {}
+    r.ac = null; r.an = null; r.srcNode = null; r.vad = 'off';
+  }
+  function vadTick() {
+    const r = pgm && pgm.rec;
+    if (!r || r.state !== 'rec' || !r.an) return;
+    const buf = new Uint8Array(r.an.fftSize);
+    r.an.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / buf.length);
+    const level = (typeof r.forceRms === 'number') ? r.forceRms : rms;
+    const now = Date.now();
+    if (level > VAD_TH) {
+      r.lastVoice = now;
+      if (!r.voiceStart) r.voiceStart = now;
+      if (now - r.voiceStart >= 300) r.spoke = true;   /* لازم 300 مللي صوت متصل قبل ما نعتبره بدأ يقرأ */
+    } else { r.voiceStart = 0; }
+    if (r.spoke && r.lastVoice && (now - r.lastVoice) > VAD_SIL && !pgm.all && pgm.speech !== 'on') {
+      r.lastVoice = now;
+      pageNextAuto();
+    }
+    r.rms = Math.round(level * 100) / 100;
+    const lab = document.getElementById('hzVad');
+    if (lab) {
+      lab.textContent = pgm.all ? 'الصفحة ظهرت خلاص.'
+        : pgm.speech === 'local' ? (pgm.ptr >= 0 ? 'بيتعرف على كلامك… والكلام بيظهر معاك.' : 'محرك التعرف شغال، ابدأ اقرأ.')
+        : pgm.speech === 'on' ? (r.spoke ? 'سامعك… والكلام بيظهر معاك.' : 'مستني تقرأ…')
+        : pgm.speech === 'unsupported' ? 'التعرف على الكلام مش متاح على المتصفح ده، بنكشف السكوت بدله.'
+        : pgm.speech === 'fallback' ? 'التعرف على الكلام وقف، بنكشف السكوت بدله.'
+        : !r.spoke ? 'مستني أول آية تتقرأ…'
+        : (level > VAD_TH ? 'سامعك… كمّل.' : 'سكتّ، بجيب الآية اللي بعدها…');
+      lab.className = 'hz-vad' + (level > VAD_TH ? ' on' : '');
+    }
+    r.vadRaf = requestAnimationFrame(vadTick);
+  }
+  function pageNextAuto() {
+    if (!pgm) return;
+    pgm.i++;
+    if (pgm.i >= pgm.keys.length) { pgm.all = true; pgm.i = pgm.keys.length - 1; stopVad(); stopPageRec(); }
+    render();
+  }
+
   function stopPageRec() {
     if (!pgm || !pgm.rec) return;
     const r = pgm.rec;
+    stopVad(); stopSpeech();
+    try { if (window.AYASR) window.AYASR.stop(); } catch (e) {}
     if (r.media && r.media.state !== 'inactive') { try { r.media.stop(); } catch (e) {} }
     if (r.stream) { try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
     r.state = 'idle';
@@ -276,11 +464,14 @@
       });
       r.media = mr; r.stream = stream; r.state = 'rec';
       mr.start();
+      startVad(stream);
+      startSpeech();
       render();
     }).catch(err => { r.state = (err && err.name === 'NotAllowedError') ? 'denied' : 'error'; r.err = (err && err.message) || ''; render(); });
   }
   function viewPageMem() {
     if (!pgm) {
+      if (loadingPage) return `<div class="hz-card"><div class="hz-h">تسميع الصفحة</div><div class="hz-res">بيفتح صفحة ${toAr(state.page || 1)}…</div></div>`;
       return `<div class="hz-card">
         <div class="hz-h">تسميع صفحة كاملة</div>
         <div class="hz-res">الصفحة اللي انت واقف عليها في المصحف هي اللي هتتسمّع. الصفحة بتختفي، وكل ما تخلص آية تظهر لوحدها، ولما تخلص الصفحة كلها تظهر كاملة.</div>
@@ -296,19 +487,28 @@
       : r.state === 'unsupported' ? 'المتصفح ده مش بيسجل صوت.'
       : r.state === 'error' ? 'التسجيل ما اشتغلش: ' + (r.err || 'خطأ في المتصفح')
       : r.url ? 'تسجيلك جاهز، اسمعه وقارنه بالشيخ.' : 'لسه مفيش تسجيل.';
-    const body = pgm.all
-      ? `<div class="hz-page">${pgm.keys.map(k => `<div class="hz-page-ay"><b>${toAr(+k.split(':')[1])}</b><span>${esc(atxt(k))}</span></div>`).join('')}</div>`
-      : curK
-        ? `<div class="hz-ayah big">${esc(atxt(curK))}</div>`
-        : `<div class="hz-hidden">الصفحة مخفية. ابدأ تقرأ من حفظك، وكل ما تخلص آية دوس «خلصت الآية».</div>`;
+    let body;
+    if (pgm.all) {
+      body = `<div class="hz-page">${pgm.keys.map(k => `<div class="hz-page-ay"><b>${toAr(+k.split(':')[1])}</b><span>${esc(atxt(k))}</span></div>`).join('')}</div>`;
+    } else if (curK) {
+      const ai = pgm.i;
+      const start = pgm.starts[ai] || 0;
+      const words = atxt(curK).split(/\s+/).filter(Boolean);
+      const shown = pgm.ptr < start ? 0 : Math.min(words.length, pgm.ptr - start + 1);
+      const html = words.map((w, i) => `<span class="tz-w${i < shown ? ' on' : ''}">${esc(w)}</span>`).join(' ');
+      body = `<div class="hz-ayah big tz">${html}</div>`;
+    } else {
+      body = `<div class="hz-hidden">الصفحة مخفية. اقرأ من حفظك، والكلام هيظهر كلمة كلمة مع صوتك.</div>`;
+    }
     return `<div class="hz-card">
       <div class="hz-h">تسميع صفحة ${toAr(pgm.page)}</div>
       <div class="hz-prog"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div>
+      <div class="hz-vad" id="hzVad">${pgm.all ? 'الصفحة ظهرت خلاص.' : (r.state === 'rec' ? 'مستني أول آية تتقرأ…' : '')}</div>
       <div class="hz-meta">${toAr(Math.max(done, 0))} من ${toAr(total)}${curK ? ' · ' + esc(sname(+curK.split(':')[0])) + ' · الآية ' + toAr(+curK.split(':')[1]) : ''}</div>
       ${body}
       <div class="hz-row">
-        <button class="hz-ok" data-act="pagenext" type="button"${pgm.all ? ' disabled' : ''}>${curK ? 'خلصت الآية، اللي بعدها' : 'ابدأ أول آية'}</button>
-        <button class="hz-btn" data-act="pageprev" type="button"${done <= 0 ? ' disabled' : ''}>رجّع آية</button>
+        <button class="hz-ok" data-act="wordnext" type="button"${pgm.all ? ' disabled' : ''}>عدّي الكلمة</button>
+        <button class="hz-btn" data-act="ayahnext" type="button"${pgm.all ? ' disabled' : ''}>عدّي الآية</button>
       </div>
       <div class="hz-row">
         ${curK ? `<button class="hz-btn" data-act="play" data-k="${curK}" type="button">تلاوة الشيخ</button>` : ''}
@@ -487,7 +687,7 @@
       </div>`;
   }
 
-  window.AYHifz = { add: addKey, del: delKey, due: allDue, badge: paintBadge };
+  window.AYHifz = { add: addKey, del: delKey, due: allDue, badge: paintBadge, vad: (v) => { if (pgm && pgm.rec) pgm.rec.forceRms = (v === null ? undefined : v); }, say: (t) => speechSay(t), page: () => pgm };
 
   /* ---------- الأحداث ---------- */
   const tabs = $('#hzTabs');
@@ -576,6 +776,21 @@
     }
     if (act === 'recite1') { view = 'recite1'; render(); return; }
     if (act === 'pagestart') { view = 'recite'; await startPageMem(); return; }
+    if (act === 'wordnext') {
+      if (!pgm) return;
+      pgm.ptr = Math.min(pgm.flat.length - 1, pgm.ptr + 1);
+      if (pgm.ptr >= 0) pgm.i = pgm.flat[pgm.ptr].ai;
+      render(); return;
+    }
+    if (act === 'ayahnext') {
+      if (!pgm) return;
+      const ai = Math.max(0, pgm.i);
+      const nextStart = pgm.starts[ai + 1];
+      pgm.ptr = (nextStart == null) ? pgm.flat.length - 1 : nextStart - 1;
+      pgm.i = ai;
+      if (nextStart == null) { pgm.all = true; stopVad(); stopPageRec(); }
+      render(); return;
+    }
     if (act === 'pagenext') {
       if (!pgm) return;
       pgm.i++;
