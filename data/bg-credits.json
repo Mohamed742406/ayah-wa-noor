@@ -1,62 +1,332 @@
 [
  {
-  "id": "ph-aqsa2",
-  "name": "المسجد الأقصى",
-  "file": "assets/img/ph/aqsa2.jpg",
-  "bytes": 49650,
-  "license": "CC BY 2.5",
-  "author": "רחל וייסלר",
-  "source": "https://commons.wikimedia.org/wiki/File:143869_temple_mount_jerusalem_PikiWiki_Israel.jpg",
-  "title": "File:143869 temple mount jerusalem PikiWiki Israel.jpg"
+  "id": "ph-ayasofya",
+  "name": "آيا صوفيا",
+  "cat": "m1",
+  "file": "assets/img/ph/ayasofya.jpg",
+  "bytes": 91856,
+  "license": "CC BY-SA 3.0",
+  "author": "Arild Vågen",
+  "source": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg"
  },
  {
-  "id": "ph-alhambra",
-  "name": "قصر الحمراء",
-  "file": "assets/img/ph/alhambra.jpg",
-  "bytes": 101935,
+  "id": "ph-umawi",
+  "name": "الجامع الأموي بدمشق",
+  "cat": "m1",
+  "file": "assets/img/ph/umawi.jpg",
+  "bytes": 50025,
+  "license": "CC BY 2.0",
+  "author": "alazaat",
+  "source": "https://commons.wikimedia.org/wiki/File:Umayyad_Mosque_night.jpg"
+ },
+ {
+  "id": "ph-blue",
+  "name": "السلطان أحمد",
+  "cat": "m1",
+  "file": "assets/img/ph/blue.jpg",
+  "bytes": 88267,
+  "license": "CC BY 2.0",
+  "author": "Constantin Barbu",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Blue_Mosque_at_sunset.jpg"
+ },
+ {
+  "id": "ph-qaboos",
+  "name": "السلطان قابوس",
+  "cat": "m1",
+  "file": "assets/img/ph/qaboos.jpg",
+  "bytes": 85754,
   "license": "CC BY-SA 4.0",
-  "author": "Mervat",
-  "source": "https://commons.wikimedia.org/wiki/File:Alhambra_-_Court_of_the_Lions.jpg",
-  "title": "File:Alhambra - Court of the Lions.jpg"
- },
- {
-  "id": "ph-lotfollah",
-  "name": "الشيخ لطف الله",
-  "file": "assets/img/ph/lotfollah.jpg",
-  "bytes": 259313,
-  "license": "CC BY-SA 4.0",
-  "author": "Amir Pashaei",
-  "source": "https://commons.wikimedia.org/wiki/File:A_lady_visiting_Sheikh_Lotfollah_Mosque.jpg",
-  "title": "File:A lady visiting Sheikh Lotfollah Mosque.jpg"
- },
- {
-  "id": "ph-putra",
-  "name": "مسجد بوترا",
-  "file": "assets/img/ph/putra.jpg",
-  "bytes": 117274,
-  "license": "CC BY 4.0",
-  "author": "Philip Nalangan",
-  "source": "https://commons.wikimedia.org/wiki/File:Putra_Mosque_Putrajaya_Malaysia.jpg",
-  "title": "File:Putra Mosque Putrajaya Malaysia.jpg"
+  "author": "Mostafameraji",
+  "source": "https://commons.wikimedia.org/wiki/File:Sultan_Qaboos_Grand_Mosque_(1).jpg"
  },
  {
   "id": "ph-suleyman",
   "name": "السليمانية",
+  "cat": "m1",
   "file": "assets/img/ph/suleyman.jpg",
-  "bytes": 73550,
-  "license": "CC BY-SA 3.0",
-  "author": "Moonik",
-  "source": "https://commons.wikimedia.org/wiki/File:Courtyard_of_the_S%C3%BCleymaniye_Mosque_in_Istanbul,_Turkey_005.jpg",
-  "title": "File:Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 005.jpg"
+  "bytes": 125145,
+  "license": "CC0",
+  "author": "Hunanuk",
+  "source": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniyeMosqueIstanbul_(cropped).jpg"
+ },
+ {
+  "id": "ph-lotfollah",
+  "name": "الشيخ لطف الله",
+  "cat": "m1",
+  "file": "assets/img/ph/lotfollah.jpg",
+  "bytes": 106658,
+  "license": "CC BY 2.5",
+  "author": "Nicolas Hadjisavvas",
+  "source": "https://commons.wikimedia.org/wiki/File:Sheikh_Lotfallah_Esfahan.JPG"
+ },
+ {
+  "id": "ph-qarawiyyin",
+  "name": "القرويين فاس",
+  "cat": "m1",
+  "file": "assets/img/ph/qarawiyyin.jpg",
+  "bytes": 86177,
+  "license": "CC BY-SA 4.0",
+  "author": "Reda.bnhd",
+  "source": "https://commons.wikimedia.org/wiki/File:Al-Qarawiyyin_courtyard,2019.jpg"
+ },
+ {
+  "id": "ph-koutoubia",
+  "name": "الكتبية مراكش",
+  "cat": "m1",
+  "file": "assets/img/ph/koutoubia.jpg",
+  "bytes": 111299,
+  "license": "GFDL",
+  "author": "Rol1000",
+  "source": "https://commons.wikimedia.org/wiki/File:Kutubiyya_Mosque,_2010.jpg"
+ },
+ {
+  "id": "ph-crystal",
+  "name": "المسجد الكريستالي",
+  "cat": "m1",
+  "file": "assets/img/ph/crystal.jpg",
+  "bytes": 61202,
+  "license": "CC BY 2.0",
+  "author": "https://www.flickr.com/photos/emrank/",
+  "source": "https://commons.wikimedia.org/wiki/File:Cristal_Mosque_in_Kuala_Terengganu.jpg"
+ },
+ {
+  "id": "ph-samarra",
+  "name": "الملوية سامراء",
+  "cat": "m1",
+  "file": "assets/img/ph/samarra.jpg",
+  "bytes": 77446,
+  "license": "CC BY-SA 4.0",
+  "author": "Fakhri Mahmood",
+  "source": "https://commons.wikimedia.org/wiki/File:Samrraa_01.jpg"
  },
  {
   "id": "ph-badshahi",
-  "name": "بادشاهي",
+  "name": "بادشاهي لاهور",
+  "cat": "m1",
   "file": "assets/img/ph/badshahi.jpg",
-  "bytes": 67216,
+  "bytes": 68152,
+  "license": "CC BY-SA 2.5",
+  "author": "Ali Imran",
+  "source": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_July_1_2005_pic32_by_Ali_Imran_(1).jpg"
+ },
+ {
+  "id": "ph-bibi",
+  "name": "بيبي هيبة",
+  "cat": "m1",
+  "file": "assets/img/ph/bibi.jpg",
+  "bytes": 71859,
   "license": "CC BY-SA 4.0",
-  "author": "Muhammad Umair Mirza",
-  "source": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_(Lahore).jpg",
-  "title": "File:Badshahi Mosque (Lahore).jpg"
+  "author": "Petar Milošević",
+  "source": "https://commons.wikimedia.org/wiki/File:Bibi-Heybat_Mosque,_Baku,_Azerbaijan_(%D0%9C%D0%B5%D1%87%D0%B5%D1%82%D1%8C_%D0%91%D0%B8%D0%B1%D0%B8-%D0%AD%D0%B9%D0%B1%D0%B0%D1%82,_2026).jpg"
+ },
+ {
+  "id": "ph-shah",
+  "name": "جامع الشاه",
+  "cat": "m1",
+  "file": "assets/img/ph/shah.jpg",
+  "bytes": 71026,
+  "license": "CC BY-SA 4.0",
+  "author": "Patrickringgenberg",
+  "source": "https://commons.wikimedia.org/wiki/File:Isfahan_Royal_Mosque_general_(retouched).jpg"
+ },
+ {
+  "id": "ph-cordoba",
+  "name": "جامع قرطبة",
+  "cat": "m1",
+  "file": "assets/img/ph/cordoba.jpg",
+  "bytes": 129908,
+  "license": "CC BY-SA 2.0",
+  "author": "Toni Castillo Quero",
+  "source": "https://commons.wikimedia.org/wiki/File:Mezquita_de_C%C3%B3rdoba_desde_el_aire_(C%C3%B3rdoba,_Espa%C3%B1a).jpg"
+ },
+ {
+  "id": "ph-rustem",
+  "name": "رستم باشا",
+  "cat": "m1",
+  "file": "assets/img/ph/rustem.jpg",
+  "bytes": 67792,
+  "license": "CC BY-SA 2.5",
+  "author": "User:Simm",
+  "source": "https://commons.wikimedia.org/wiki/File:Rustem_Pasha_Mosque.JPG"
+ },
+ {
+  "id": "ph-brunei",
+  "name": "عمر علي سيف الدين بروناي",
+  "cat": "m1",
+  "file": "assets/img/ph/brunei.jpg",
+  "bytes": 72114,
+  "license": "CC BY-SA 3.0",
+  "author": "Daniel Weiss",
+  "source": "https://commons.wikimedia.org/wiki/File:Sultan_Omar_Ali_Saifuddien_Mosque;_2002.jpg"
+ },
+ {
+  "id": "ph-faisal",
+  "name": "فيصل إسلام آباد",
+  "cat": "m1",
+  "file": "assets/img/ph/faisal.jpg",
+  "bytes": 67892,
+  "license": "CC BY-SA 4.0",
+  "author": "Ali Mujtaba",
+  "source": "https://commons.wikimedia.org/wiki/File:Ali_Mujtaba_WLM2017_FAISAL_MOSQUE_019.jpg"
+ },
+ {
+  "id": "ph-alhambra",
+  "name": "قصر الحمراء",
+  "cat": "m1",
+  "file": "assets/img/ph/alhambra.jpg",
+  "bytes": 92395,
+  "license": "CC BY-SA 4.0",
+  "author": "Diego Delso",
+  "source": "https://commons.wikimedia.org/wiki/File:Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg"
+ },
+ {
+  "id": "ph-qutb",
+  "name": "قطب منار",
+  "cat": "m1",
+  "file": "assets/img/ph/qutb.jpg",
+  "bytes": 140871,
+  "license": "CC BY-SA 4.0",
+  "author": "Akbarzoda",
+  "source": "https://commons.wikimedia.org/wiki/File:Madrasa_and_tomb_of_Alauddin_Khalji_2.jpg"
+ },
+ {
+  "id": "ph-putra",
+  "name": "مسجد بوترا",
+  "cat": "m1",
+  "file": "assets/img/ph/putra.jpg",
+  "bytes": 51714,
+  "license": "CC BY 2.0",
+  "author": "Azmil77",
+  "source": "https://commons.wikimedia.org/wiki/File:Putrajaya_Mosque_2288564202_525ee843c2.jpg"
+ },
+ {
+  "id": "ph-djenne",
+  "name": "مسجد جينيه",
+  "cat": "m1",
+  "file": "assets/img/ph/djenne.jpg",
+  "bytes": 84559,
+  "license": "CC BY-SA 3.0",
+  "author": "Ruud Zwart",
+  "source": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg"
+ },
+ {
+  "id": "ph-nasir",
+  "name": "نصير الملك",
+  "cat": "m1",
+  "file": "assets/img/ph/nasir.jpg",
+  "bytes": 90713,
+  "license": "CC BY-SA 2.0",
+  "author": "Matt Biddulph from UK",
+  "source": "https://commons.wikimedia.org/wiki/File:Nasir_ol_Molk_Mosque_(31233739431).jpg"
+ },
+ {
+  "id": "ph-haram",
+  "name": "الحرم المكي",
+  "cat": "m2",
+  "file": "assets/img/ph/haram.jpg",
+  "bytes": 159822,
+  "license": "CC BY-SA 4.0",
+  "author": "Saudipics.com",
+  "source": "https://commons.wikimedia.org/wiki/File:Edited_Great_Mosque_of_Mecca1_5-2019-ccsa4.0_(cropped).jpg"
+ },
+ {
+  "id": "ph-aqsa",
+  "name": "المسجد الأقصى",
+  "cat": "m2",
+  "file": "assets/img/ph/aqsa.jpg",
+  "bytes": 147363,
+  "license": "CC BY-SA 4.0",
+  "author": "Godot13",
+  "source": "https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-Aerial-Temple_Mount-(south_exposure).jpg"
+ },
+ {
+  "id": "ph-nabawi",
+  "name": "المسجد النبوي",
+  "cat": "m2",
+  "file": "assets/img/ph/nabawi.jpg",
+  "bytes": 104937,
+  "license": "GFDL 1.2",
+  "author": "Muhammad Mahdi Karim",
+  "source": "https://commons.wikimedia.org/wiki/File:Masjid_Nabawi_The_Prophet%27s_Mosque,_Madina.jpg"
+ },
+ {
+  "id": "ph-sakhra",
+  "name": "قبة الصخرة",
+  "cat": "m2",
+  "file": "assets/img/ph/sakhra.jpg",
+  "bytes": 92161,
+  "license": "GFDL 1.2",
+  "author": "Ralf Roletschek",
+  "source": "https://commons.wikimedia.org/wiki/File:16-04-04-Felsendom-Tempelberg-Jerusalem-RalfR-WAT_6385.jpg"
+ },
+ {
+  "id": "ph-ibn-tulun",
+  "name": "أحمد بن طولون",
+  "cat": "m3",
+  "file": "assets/img/ph/ibn-tulun.jpg",
+  "bytes": 41975,
+  "license": "CC BY 3.0",
+  "author": "User:Berthold Werner",
+  "source": "https://commons.wikimedia.org/wiki/File:Kairo_Ibn_Tulun_Moschee_BW_4.jpg"
+ },
+ {
+  "id": "ph-azhar",
+  "name": "الأزهر",
+  "cat": "m3",
+  "file": "assets/img/ph/azhar.jpg",
+  "bytes": 104036,
+  "license": "CC BY-SA 4.0",
+  "author": "Ahmed Yousry Mahfouz",
+  "source": "https://commons.wikimedia.org/wiki/File:Al_Azhar_Mosque.jpg"
+ },
+ {
+  "id": "ph-rifai",
+  "name": "الرفاعي",
+  "cat": "m3",
+  "file": "assets/img/ph/rifai.jpg",
+  "bytes": 102437,
+  "license": "CC BY-SA 3.0",
+  "author": "Mohammed Moussa",
+  "source": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B1%D9%81%D8%A7%D8%B9%D9%8A.jpg"
+ },
+ {
+  "id": "ph-sultan-hassan",
+  "name": "السلطان حسن",
+  "cat": "m3",
+  "file": "assets/img/ph/sultan-hassan.jpg",
+  "bytes": 62983,
+  "license": "CC BY-SA 3.0",
+  "author": "Mohammed Moussa",
+  "source": "https://commons.wikimedia.org/wiki/File:Madrassa_of_Sultan_Hassan.jpg"
+ },
+ {
+  "id": "ph-morsi",
+  "name": "المرسي أبو العباس",
+  "cat": "m3",
+  "file": "assets/img/ph/morsi.jpg",
+  "bytes": 93784,
+  "license": "CC BY 2.0",
+  "author": "ASaber91",
+  "source": "https://commons.wikimedia.org/wiki/File:Abu_el-Abbas_el-Mursi_Mosque,_Alexandria,_Egypt_(24446626448).jpg"
+ },
+ {
+  "id": "ph-amr",
+  "name": "عمرو بن العاص",
+  "cat": "m3",
+  "file": "assets/img/ph/amr.jpg",
+  "bytes": 75814,
+  "license": "CC BY-SA 3.0",
+  "author": "Mohammed Basha",
+  "source": "https://commons.wikimedia.org/wiki/File:%D8%AC%D8%A7%D9%85%D8%B9_%D8%B9%D9%85%D8%B1%D9%88_%D8%A8%D9%86_%D8%A7%D9%84%D8%B9%D8%A7%D8%B5_Mosque_of_Amr_ibn_al-Aas.jpg"
+ },
+ {
+  "id": "ph-muhammad-ali",
+  "name": "محمد علي بالقلعة",
+  "cat": "m3",
+  "file": "assets/img/ph/muhammad-ali.jpg",
+  "bytes": 76882,
+  "license": "CC BY-SA 2.5",
+  "author": "Paweł Wiesław Kaczorowski",
+  "source": "https://commons.wikimedia.org/wiki/File:Meczet_w_kairze.jpg"
  }
 ]
