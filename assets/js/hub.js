@@ -188,7 +188,10 @@
         ['tajweed', IC.tajweed, 'التجويد', 'أحكام القراءة الصحيحة', ''],
         ['sabha', IC.sabha, 'السبحة', 'تسبيح وعدّ', ''],
         ['pray', IC.pray, 'المواقيت', 'أم القرى · جدة', ''],
-        ['offline', IC.offline, 'بدون نت', 'ثبّت التطبيق ونزّل التلاوة', 'جديد']
+        ['offline', IC.offline, 'بدون نت', 'ثبّت التطبيق ونزّل التلاوة', 'جديد'],
+        ['radio', IC.play, 'الإذاعة', 'إذاعة القرآن الكريم بث مباشر', 'جديد'],
+        ['qibla', IC.explore, 'القبلة', 'اتجاه الكعبة من مكانك', 'جديد'],
+        ['guide', IC.book, 'الوضوء والصلاة', 'خطوات الوضوء والصلاة', 'جديد']
       ];
       grid.innerHTML = items.map(([k, i, t, s, b]) => `
         <button class="home-card" type="button" data-feat="${k}">
@@ -464,6 +467,9 @@
     sabha: { title: 'السبحة', go: () => { hideHome(); const b = document.querySelector('[data-nav="sabha"]'); if (b) b.click(); } },
     pray: { title: 'المواقيت', go: () => { hideHome(); const b = document.getElementById('btnPray'); if (b) b.click(); } },
     offline: { title: 'بدون نت', go: () => { hideHome(); if (window.AYOFF) window.AYOFF.open(); } },
+    radio: { title: 'الإذاعة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openRadio(); } },
+    qibla: { title: 'القبلة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openQibla(); } },
+    guide: { title: 'الوضوء والصلاة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openGuide(); } },
     mushaf: { go: () => act('mushaf') }
   };
   function openFeature(name) {
