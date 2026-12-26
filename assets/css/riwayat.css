@@ -2,9 +2,19 @@
 @font-face{font-family:'Warsh';src:url('../fonts/warsh.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:'Qaloon';src:url('../fonts/qaloon.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
 
+@font-face{font-family:'Shouba';src:url('../fonts/shouba.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+html[data-rw="shouba"] .mushaf-inner .ln{font-family:'Shouba','Hafs',serif}
+@font-face{font-family:'Doori';src:url('../fonts/doori.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+html[data-rw="doori"] .mushaf-inner .ln{font-family:'Doori','Hafs',serif}
+@font-face{font-family:'Soosi';src:url('../fonts/soosi.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+html[data-rw="soosi"] .mushaf-inner .ln{font-family:'Soosi','Hafs',serif}
+@font-face{font-family:'Bazzi';src:url('../fonts/bazzi.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+html[data-rw="bazzi"] .mushaf-inner .ln{font-family:'Bazzi','Hafs',serif}
+@font-face{font-family:'Qumbul';src:url('../fonts/qumbul.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+html[data-rw="qumbul"] .mushaf-inner .ln{font-family:'Qumbul','Hafs',serif}
 html[data-rw="warsh"] .mushaf-inner .ln{font-family:'Warsh','Hafs',serif}
 html[data-rw="qaloon"] .mushaf-inner .ln{font-family:'Qaloon','Hafs',serif}
-html[data-rw="warsh"] .mushaf-inner .hdr,html[data-rw="qaloon"] .mushaf-inner .hdr{font-family:'Plex Ar',system-ui,sans-serif}
+html[data-rw]:not([data-rw="hafs"]) .mushaf-inner .hdr{font-family:'Plex Ar',system-ui,sans-serif}
 
 /* شريحة الرواية في الشريط العلوي */
 html[data-design="5"] .chip.rw-chip{font-family:'Plex Ar',system-ui,sans-serif}

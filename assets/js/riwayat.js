@@ -20,6 +20,33 @@ window.RW = {
         { name: 'الدوكالي محمد العالم', server: 'https://cdn.mp3quran.net/audio/dokali-alim/r1/' },
         { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r5/' },
         { name: 'محمد أبو سنينة', server: 'https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/' }
+      ] },
+    { id: 'shouba', name: 'شعبة عن عاصم', short: 'شعبة', font: 'Shouba', file: 'data/riwayat/shouba.json',
+      note: 'رواية شعبة عن عاصم · تلاوة السورة كاملة', audio: [
+        { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/' },
+        { name: 'علي الحذيفي', server: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/' },
+        { name: 'صابر عبدالحكم', server: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/' }
+      ] },
+    { id: 'doori', name: 'الدوري عن أبي عمرو', short: 'الدوري', font: 'Doori', file: 'data/riwayat/doori.json',
+      note: 'رواية الدوري عن أبي عمرو · تلاوة السورة كاملة', audio: [
+        { name: 'محمود خليل الحصري', server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r4/' },
+        { name: 'الفاتح محمد الزبير', server: 'https://cdn.mp3quran.net/audio/fateh-zubair/r1/' },
+        { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r6/' },
+        { name: 'مفتاح السلطني', server: 'https://cdn.mp3quran.net/audio/muftah-saltani/r1/' },
+        { name: 'نورين محمد صديق', server: 'https://cdn.mp3quran.net/audio/noreen-siddiq/r1/' }
+      ] },
+    { id: 'soosi', name: 'السوسي عن أبي عمرو', short: 'السوسي', font: 'Soosi', file: 'data/riwayat/soosi.json',
+      note: 'رواية السوسي عن أبي عمرو · تلاوة السورة كاملة', audio: [
+        { name: 'عبدالرشيد صوفي', server: 'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r2/' }
+      ] },
+    { id: 'bazzi', name: 'البزي عن ابن كثير', short: 'البزي', font: 'Bazzi', file: 'data/riwayat/bazzi.json',
+      note: 'رواية البزي عن ابن كثير · تلاوة السورة كاملة', audio: [
+        { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r4/' },
+        { name: 'عكاشة كميني', server: 'https://cdn.mp3quran.net/audio/okasha-kameny/r2/' }
+      ] },
+    { id: 'qumbul', name: 'قنبل عن ابن كثير', short: 'قنبل', font: 'Qumbul', file: 'data/riwayat/qumbul.json',
+      note: 'رواية قنبل عن ابن كثير · تلاوة السورة كاملة', audio: [
+        { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r3/' }
       ] }
   ],
   get(id) { return window.RW.list.find(r => r.id === id) || window.RW.list[0]; }
@@ -56,13 +83,14 @@ window.RWP = {
     page.forEach(pair => {
       const k = pair[0], txt = pair[1];
       const s = +k.split(':')[0], a = +k.split(':')[1];
-      if (a === 1) { flush(); blocks.push({ t: 'hdr', s }); if (s !== 1 && s !== 9 && d.bsm) blocks.push({ t: 'bsm' }); }
+      if (a === 1) { flush(); blocks.push({ t: 'hdr', s }); if (s !== 9 && d.bsm && !(s === 1 && d.b1)) blocks.push({ t: 'bsm' }); }
       txt.split(/\s+/).filter(Boolean).forEach(w => cur.push([k, w, 0]));
       cur.push([k, '', 1]);
     });
     flush();
     const total = blocks.filter(b => b.t === 'txt').reduce((a, b) => a + b.w.length, 0);
-    const per = Math.max(6, Math.round(total / 13));
+    const wide = AY.mushafInner().clientWidth > 820;
+    const per = Math.max(6, Math.round(total / (wide ? 21 : 13)));
     const L = [];
     blocks.forEach(b => {
       if (b.t !== 'txt') { L.push(b); return; }
@@ -93,6 +121,8 @@ window.RWP = {
     inner.innerHTML = html;
     inner.dataset.few = L.length < 15 ? '1' : '0';
 
+    const chipEl = document.getElementById('rwName');
+    if (chipEl) chipEl.textContent = R.short;
     const firstKey = page.length ? page[0][0] : '1:1';
     const s = AY.state.meta.surahs[+firstKey.split(':')[0] - 1];
     const q = sel => document.querySelector(sel);
@@ -123,6 +153,22 @@ window.RWP = {
     requestAnimationFrame(shrink);
     setTimeout(shrink, 120);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(shrink).catch(() => {});
+  },
+
+  /* خريطة الآية → صفحتها في الرواية الحالية */
+  keyPage(id) {
+    if (this.kp && this.kp.id === id) return this.kp.map;
+    const d = this.store[id];
+    const m = {};
+    Object.keys(d.pg).forEach(p => d.pg[p].forEach(pair => { const k = pair[0]; if (!(k in m)) m[k] = +p; }));
+    this.kp = { id, map: m };
+    return m;
+  },
+  async pageOf(s, a) {
+    const id = window.AY.state.rw;
+    const d = await this.data(id);
+    const m = this.keyPage(id);
+    return m[s + ':' + a] || d.sp[s] || 1;
   },
 
   set(id) {

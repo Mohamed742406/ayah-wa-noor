@@ -504,6 +504,10 @@ function renderBody() {
     return;
   }
   if (a === 'words') {
+    if (state.rw !== 'hafs') {
+      body.innerHTML = '<div class="empty">معاني الكلمات متاحة على رواية حفص.<br>اختار «حفص» من زرار القراءة تشوفها.</div>';
+      return;
+    }
     const m = d.m;
     body.innerHTML = m
       ? `<h4>معاني الكلمات</h4>` + m.w.map(w => `<div class="word-row"><b>${esc(ld(w[0]))}</b><span>${esc(ld(w[1]))}</span></div>`).join('') +
@@ -587,11 +591,17 @@ function renderIndex(tab) {
              <span class="go">فتح</span></button>`
         : '';
       const nq = normAr(qq);
+      const rwD = (state.rw !== 'hafs' && window.RWP && window.RWP.store[state.rw]) ? window.RWP.store[state.rw] : null;
       const rows = state.meta.surahs.filter(s => !nq || normAr(s.short).includes(nq) || normAr(s.name).includes(nq) || String(s.n) === nq)
-        .map(s => `<button class="row" data-page="${s.page}">
+        .map(s => {
+          const rwMeta = rwD && rwD.sm ? rwD.sm[String(s.n)] : null;
+          const pg = rwMeta ? rwMeta[0] : s.page;
+          const cnt = rwMeta ? rwMeta[1] : s.ayahs;
+          return `<button class="row" data-page="${pg}">
           <span class="num">${s.n}</span>
-          <span class="nm">${esc(s.short)}<span class="sub">${s.type} · ${s.ayahs} آية · صفحة ${s.page}</span></span>
-          <span class="go">فتح</span></button>`).join('');
+          <span class="nm">${esc(s.short)}<span class="sub">${s.type} · ${cnt} آية · صفحة ${pg}</span></span>
+          <span class="go">فتح</span></button>`;
+        }).join('');
       list.innerHTML = pageHit + rows + '<div id="wordHits"></div>';
       const wh = $('#wordHits');
       if (wh && window.AYSearch && qq.length >= 2) {
@@ -767,6 +777,12 @@ function bindUI() {
     if (g) {
       const [s, a] = g.dataset.goto.split(':').map(Number);
       closeSheet();
+      if (state.rw !== 'hafs' && window.RWP) {
+        const pg = await window.RWP.pageOf(s, a);
+        await loadPage(pg);
+        setTimeout(() => { highlight(s + ':' + a); openAyah(s + ':' + a); }, 300);
+        return;
+      }
       const map = await (await fetch('data/ayahmap.json')).json();
       let lo = 0, hi = map.length - 1, pg = 1;
       while (lo <= hi) { const mid = (lo + hi) >> 1; const [ms, ma, mp] = map[mid]; if (ms < s || (ms === s && ma <= a)) { pg = mp; lo = mid + 1; } else hi = mid - 1; }
