@@ -260,6 +260,7 @@
     return PL.audio;
   }
   function playAyah(s, a) {
+    if (AY.state.rw && AY.state.rw !== 'hafs') { barShow('التلاوة آية آية على رواية حفص'); setTimeout(stopPlay, 2200); return; }
     const au = ensureAudio();
     PL.list = [[s, a]]; PL.i = 0; PL.on = true; PL.round = 1;
     au.src = ayahUrl(s, a); au.play().catch(() => {});
@@ -339,6 +340,7 @@
     playNext();
   }
   function listenPage() {
+    if (AY.state.rw && AY.state.rw !== 'hafs') { barShow('التلاوة آية آية على رواية حفص'); setTimeout(stopPlay, 2200); return; }
     if (!buildList().length) return;
     PL.i = 0; PL.on = true; PL.round = 1;
     playNext();

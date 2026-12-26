@@ -47,3 +47,6 @@ html[data-design="5"] .chip.rw-chip b{font-weight:600}
 .rw-bar i{display:block;height:100%;width:0;background:#8a6a2f;transition:width .25s linear}
 .rw-time{margin-top:5px;font-size:11px;color:#8a6a2f;font-family:'Plex Ar',system-ui,sans-serif;direction:ltr;text-align:left}
 .rw-msg{font-size:11.5px;line-height:1.7;color:#8a6a2f;margin:8px 0 0;font-family:'Plex Ar',system-ui,sans-serif}
+
+/* في الروايات غير حفص: شريط تلاوة الصفحة (آية آية) بتاع حفص بيتخفي */
+html[data-rw]:not([data-rw="hafs"]) .recbar{display:none}
