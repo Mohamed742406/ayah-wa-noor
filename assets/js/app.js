@@ -365,18 +365,32 @@ function justifyLines(fs) {
   const innerW = inner.clientWidth;
   if (!innerW) return;
   const kids = Array.from(inner.children).filter(k => k.classList && k.classList.contains('ln'));
+  const range = document.createRange();
   kids.forEach(k => {
     k.style.wordSpacing = 'normal';
     const plain = (k.dataset.plain || '').trim();
     if (!plain) return;
     const words = plain.split(/\s+/).length;
     const gaps = Math.max(1, words - 1);
-    const natural = k.scrollWidth;
-    const need = innerW - natural;
+    range.selectNodeContents(k);
+    const natural = range.getBoundingClientRect().width;
+    if (!natural) return;
+    const target = innerW - 1;
+    const need = target - natural;
     if (need <= 0.5) return;
     const cap = fs * 0.30;
-    const ws = Math.min(cap, need / gaps);
-    if (ws >= 0.08) k.style.wordSpacing = ws.toFixed(2) + 'px';
+    let ws = Math.min(cap, need / gaps);
+    if (ws < 0.05) return;
+    k.style.wordSpacing = ws.toFixed(2) + 'px';
+    // تأكيد إن السطر مش هيعدّي عرض الصفحة
+    let guard = 0;
+    while (guard++ < 6) {
+      range.selectNodeContents(k);
+      const w = range.getBoundingClientRect().width;
+      if (w <= target + 0.5) break;
+      ws *= 0.94;
+      k.style.wordSpacing = ws.toFixed(2) + 'px';
+    }
   });
 }
 

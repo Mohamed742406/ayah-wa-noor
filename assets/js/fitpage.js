@@ -113,6 +113,18 @@
       const el = document.querySelector(sel);
       if (el) { el.addEventListener('play', paintFab); el.addEventListener('pause', paintFab); el.addEventListener('ended', paintFab); }
     });
+    // الخط بيوصل بعد أول رسم — نعيد الضبط بعد ما يتحمّل
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { setTimeout(refit, 60); setTimeout(refit, 500); setTimeout(refit, 1200); }).catch(() => {});
+    }
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('20px Hafs').then(() => { refit(); setTimeout(refit, 300); }).catch(() => {});
+      document.fonts.load('20px "Amiri Quran"').then(() => { refit(); setTimeout(refit, 300); }).catch(() => {});
+    }
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', () => setTimeout(refit, 120));
+    }
+
     paintFab();
     refresh();
     setTimeout(() => { refresh(); refit(); }, 400);
