@@ -339,8 +339,24 @@
 
   /* ---------- تسجيل عامل الخدمة ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+    const SW_URL = 'sw.js?v=ayn-10';
+    window.addEventListener('load', async () => {
+      try {
+        const hadCtl = !!navigator.serviceWorker.controller;
+        const reg = await navigator.serviceWorker.register(SW_URL, { updateViaCache: 'none' });
+        const ping = () => reg.update().catch(() => {});
+        ping();
+        setTimeout(ping, 4000);
+        setInterval(ping, 10 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadCtl) return;
+          if (sessionStorage.getItem('ayn-reloaded') === '1') return;
+          sessionStorage.setItem('ayn-reloaded', '1');
+          location.reload();
+        });
+        setTimeout(() => sessionStorage.removeItem('ayn-reloaded'), 10000);
+      } catch (e) {}
     });
   }
 

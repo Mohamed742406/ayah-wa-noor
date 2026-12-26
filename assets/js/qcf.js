@@ -84,12 +84,19 @@
   }
 
   function apply() {
+    if (Q.off) return;
     const page = (window.AY && AY.state && AY.state.page) || 1;
     load().then(() => {
       if (paint(page)) {
         layout();
         if (document.fonts && document.fonts.load) {
-          document.fonts.load(`20px 'QCF${page}'`).then(() => { layout(); setTimeout(layout, 150); setTimeout(layout, 600); setTimeout(layout, 1400); }).catch(() => {});
+          document.fonts.load(`20px 'QCF${page}'`).then(() => { layout(); setTimeout(layout, 150); setTimeout(layout, 600); setTimeout(layout, 1400); }).catch(() => {
+          Q.off = true;
+          const inn = document.getElementById('mushafInner');
+          if (inn) inn.classList.remove('qcf', 'qcf-flex');
+          delete document.documentElement.dataset.qcf;
+          if (window.AY && AY.loadPage) AY.loadPage((AY.state && AY.state.page) || page);
+        });
         }
       } else {
         delete document.documentElement.dataset.qcf;
