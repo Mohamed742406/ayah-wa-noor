@@ -139,9 +139,9 @@
   "name": "السلطان قابوس",
   "cat": "m1",
   "license": "CC BY-SA 4.0",
-  "author": "Mostafameraji",
-  "source": "https://commons.wikimedia.org/wiki/File:Sultan_Qaboos_Grand_Mosque_(1).jpg",
-  "bytes": 85754
+  "author": "Francesco Bini",
+  "source": "https://commons.wikimedia.org/wiki/File:Muscat,_moschea_del_sultano_qaboos,_esterno_05_minareto_1.jpg",
+  "bytes": 53537
  },
  {
   "id": "ph-suleyman",
@@ -183,10 +183,10 @@
   "id": "ph-crystal",
   "name": "المسجد الكريستالي",
   "cat": "m1",
-  "license": "CC BY 2.0",
-  "author": "https://www.flickr.com/photos/emrank/",
-  "source": "https://commons.wikimedia.org/wiki/File:Cristal_Mosque_in_Kuala_Terengganu.jpg",
-  "bytes": 61202
+  "license": "CC BY-SA 4.0",
+  "author": "DestinationFearFan",
+  "source": "https://commons.wikimedia.org/wiki/File:Crystal_Mosque_in_Kuala_Terengganu_Malaysia.jpg",
+  "bytes": 78370
  },
  {
   "id": "ph-samarra",
@@ -223,6 +223,15 @@
   "author": "Fraguando",
   "source": "https://commons.wikimedia.org/wiki/File:Mezquita_Hassan_II_(reflejo_en_agua_difuso).jpg",
   "bytes": 102328
+ },
+ {
+  "id": "ph-zaytuna",
+  "name": "جامع الزيتونة",
+  "cat": "m1",
+  "license": "CC BY-SA 4.0",
+  "author": "Z thomas",
+  "source": "https://commons.wikimedia.org/wiki/File:Zitouna_moschee_20260718_3.jpg",
+  "bytes": 113882
  },
  {
   "id": "ph-shah",
@@ -345,10 +354,10 @@
   "id": "ph-kaaba",
   "name": "الكعبة",
   "cat": "m2",
-  "license": "CC BY-SA 4.0",
-  "author": "Own work",
-  "source": "https://commons.wikimedia.org/wiki/File:Door_of_Kaaba.svg",
-  "bytes": 241302
+  "license": "CC BY 4.0",
+  "author": "FAREHA HASAN",
+  "source": "https://commons.wikimedia.org/wiki/File:The_historic_and_most_phenomenonal_view_of_The_Holy_kabah_and_the_clock_tower.jpg",
+  "bytes": 67076
  },
  {
   "id": "ph-aqsa",
@@ -363,10 +372,10 @@
   "id": "ph-nabawi",
   "name": "المسجد النبوي",
   "cat": "m2",
-  "license": "CC BY-SA 3.0 igo",
-  "author": "Khalili Collections",
-  "source": "https://commons.wikimedia.org/wiki/File:Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_txt_0333.jpg",
-  "bytes": 195632
+  "license": "CC BY 4.0",
+  "author": "Meshari Alawfi",
+  "source": "https://commons.wikimedia.org/wiki/File:Al-Masjid_an_Nabawi.jpg",
+  "bytes": 68816
  },
  {
   "id": "ph-sakhra",
@@ -376,15 +385,6 @@
   "author": "Ludvig14",
   "source": "https://commons.wikimedia.org/wiki/File:Jerusalem_DomeoftheRock_J65_(cropped).JPG",
   "bytes": 105920
- },
- {
-  "id": "ph-quba",
-  "name": "مسجد قباء",
-  "cat": "m2",
-  "license": "CC BY-SA 4.0",
-  "author": "Ashashyou",
-  "source": "https://commons.wikimedia.org/wiki/File:Madina_trip_53.jpg",
-  "bytes": 149444
  },
  {
   "id": "ph-ibn-tulun",
