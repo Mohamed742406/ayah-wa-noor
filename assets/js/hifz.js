@@ -45,7 +45,7 @@
   }
 
   /* ---------- الصوت ---------- */
-  const DIR = () => (window.REC ? window.REC.dirOf((window.AY && AY.read(AY.LS.reciter, 'husary')) || 'husary') : 'Husary_128kbps');
+  const DIR = () => (window.REC ? window.REC.dirOf((A.read && A.read(A.LS.reciter, 'husary')) || 'husary') : 'Husary_128kbps');
   const pad3 = n => String(n).padStart(3, '0');
   const AU = new Audio();
   AU.preload = 'auto';
@@ -81,10 +81,11 @@
     if (view === 'ward') b.innerHTML = viewWard();
     else if (view === 'due') b.innerHTML = viewDue();
     else if (view === 'pagerec') b.innerHTML = viewPageMem();
+    else if (view === 'recite1') b.innerHTML = viewRecite1();
     else if (view === 'repeat') b.innerHTML = viewRepeat();
     else if (view === 'join') b.innerHTML = viewJoin();
     else if (view === 'blank') b.innerHTML = viewBlank();
-    else b.innerHTML = viewRecite();
+    else b.innerHTML = pgm ? viewPageMem() : viewReciteEntry();
     $$('#hzTabs button').forEach(x => x.classList.toggle('on', x.dataset.hz === view));
   }
 
@@ -201,7 +202,17 @@
     </div>`;
   }
 
-  function viewRecite() {
+  function viewReciteEntry() {
+    return `<div class="hz-card hz-big">
+      <div class="hz-h">تسميع الصفحة</div>
+      <div class="hz-big-ttl">اقرأ الصفحة من حفظك والصفحة مخفية</div>
+      <div class="hz-big-sub">بتفتح على صفحة ${toAr(state.page || 1)} اللي انت واقف عليها في المصحف. كل ما تخلص آية دوس الزرار فتظهر آية واحدة بس، ولما تخلص الصفحة كلها تظهر كاملة. التسجيل بيبدأ معاك من الأول وتقدر تسمعه في الآخر وتقارنه بتلاوة الشيخ.</div>
+      <button class="hz-bigbtn" data-act="pagestart" type="button">ابدأ التسميع</button>
+      <button class="hz-link" data-act="recite1" type="button">أو تسميع آية واحدة بس</button>
+    </div>`;
+  }
+
+  function viewRecite1() {
     const ks = pickKeys();
     const k = (rec && rec.k) || ks[0] || '1:1';
     const st = rec ? rec.state : 'idle';
@@ -214,7 +225,7 @@
         <button class="hz-ok" data-act="recstart" type="button">${st === 'rec' ? 'بيتسجل… إيقاف' : 'سجّل صوتك'}</button>
       </div>
       ${rec && rec.url ? `<audio id="hzRecAudio" controls src="${rec.url}" style="width:100%;margin-top:10px"></audio>` : ''}
-      <button class="hz-link" data-act="pagestart" type="button">تسميع صفحة كاملة من غير ما تشوفها</button>
+      <button class="hz-link" data-act="pagestart" type="button">تسميع الصفحة كاملة بدل آية واحدة</button>
       <div class="hz-meta">${st === 'rec' ? 'بيتسجل دلوقتي، اقفل وانت خلصت.' : (rec && rec.url ? 'اسمع تسجيلك وقارنه بتلاوة القارئ.' : 'اسمع القارئ الأول، بعدين سجّل تسميعك وقارن.')}</div>
     </div>`;
   }
@@ -469,6 +480,7 @@
         </div>
         <div class="hz-row">
           <button class="hz-ok" data-act="startdue" type="button"${dueL.length ? '' : ' disabled'}>ابدأ مراجعة المستحق</button>
+          <button class="hz-btn" data-act="pagestart" type="button">تسميع الصفحة</button>
         </div>
         <div class="hz-meta">كل آية بتحفظها بتدخل جدول: بكرة، وبعد 3 أيام، وبعد أسبوع، وبعد 14 يوم، وبعد شهر. لو قلت «أعيدها» بترجع النهاردة تاني.</div>
         ${rows ? `<div class="hz-due-list">${rows}</div>` : '<div class="hz-res">مفيش حاجة مستحقة النهاردة. ارجع بكرة أو احفظ آية جديدة من المصحف بزرار «احفظ».</div>'}
@@ -562,7 +574,8 @@
       if (pg) { await A.loadPage(pg); setTimeout(() => { A.highlight(k); }, 400); }
       return;
     }
-    if (act === 'pagestart') { view = 'pagerec'; await startPageMem(); return; }
+    if (act === 'recite1') { view = 'recite1'; render(); return; }
+    if (act === 'pagestart') { view = 'recite'; await startPageMem(); return; }
     if (act === 'pagenext') {
       if (!pgm) return;
       pgm.i++;
