@@ -299,6 +299,58 @@ function getMeasurer() {
   document.body.appendChild(clip);
   return measurer;
 }
+/* كل سطر ياخد عرض الصفحة بالظبط بتمدد أفقي بسيط للسطر كله:
+   مفيش فراغات بين الكلمات، والمسافات تفضل مضبوطة زي المصحف. */
+function justifyLines(fs) {
+  const inner = mushafInner;
+  if (!inner) return;
+  const innerW = inner.clientWidth;
+  if (!innerW) return;
+  const kids = Array.from(inner.children).filter(k => k.classList && k.classList.contains('ln'));
+  const range = document.createRange();
+  const items = [];
+  kids.forEach(k => {
+    k.style.transform = '';
+    k.style.transformOrigin = 'right center';
+    const plain = (k.dataset.plain || '').trim();
+    if (!plain) return;
+    range.selectNodeContents(k);
+    const natural = range.getBoundingClientRect().width;
+    if (natural > 10) items.push({ k, natural });
+  });
+  items.forEach(({ k, natural }) => {
+    const words = ((k.dataset.plain || '').trim().split(/\s+/).length) || 1;
+    const gaps = Math.max(1, words - 1);
+    let s = innerW / natural;
+    let ws = 0;
+    if (s > 1.22) {
+      const need = innerW - natural * 1.22;
+      ws = Math.min(0.5, need / gaps);
+      s = 1.22;
+    }
+    if (s < 0.88) s = 0.88;
+    if (ws > 0.02) k.style.wordSpacing = ws.toFixed(2) + 'px';
+    else k.style.wordSpacing = '';
+    if (Math.abs(s - 1) > 0.004) k.style.transform = 'scaleX(' + s.toFixed(4) + ')';
+  });
+}
+
+/* المقاس بحيث متوسط عرض السطور = عرض الصفحة (مش أوسع سطر) */
+function medianLineFs(availW, kids, m, REF) {
+  const widths = [];
+  for (const k of kids) {
+    const plain = k.dataset.plain || '';
+    if (!plain) continue;
+    m.style.fontFamily = k.dataset.font || 'Hafs';
+    m.style.fontSize = (REF * parseFloat(k.dataset.scale || '1')) + 'px';
+    m.textContent = plain;
+    widths.push(m.getBoundingClientRect().width || 1);
+  }
+  if (!widths.length) return 40;
+  widths.sort((a, b) => a - b);
+  return REF * availW / Math.max(1, widths[Math.floor(widths.length / 2)]);
+}
+
 function fit() {
   if (!state.data) return;
   const inner = mushafInner;
@@ -322,7 +374,12 @@ function fit() {
     const cand = REF * availW / w;
     if (cand < fsW) fsW = cand;
   }
-  const fsH = document.documentElement.dataset.pstyle === 'mushaf' ? availH / (15 * 1.85) : availH / (hFactor || 1);
+  const isMushaf = document.documentElement.dataset.pstyle === 'mushaf';
+  if (isMushaf) {
+    const fsMed = medianLineFs(availW, kids, m, REF);
+    if (fsMed && fsMed > 0) fsW = fsMed;
+  }
+  const fsH = isMushaf ? availH / (15 * 1.85) : availH / (hFactor || 1);
   const zf = (state.zoom || 100) / 100;
   const landFit = window.innerHeight < window.innerWidth && window.innerHeight < 620;
   /* لو الطول هو اللي محدّد المقاس: نضيّق المسافة بين السطور شوية
@@ -355,43 +412,6 @@ function fit() {
     while (inner.scrollHeight > inner.clientHeight + 1 && fs > 7 && g2++ < 90) { fs *= 0.985; apply(fs); }
   }
   justifyLines(fs);
-}
-
-/* توسيع كل سطر بنفس الطريقة: مسافة كلمات محسوبة عشان السطر ياخد العرض بالظبط.
-   السطور القصيرة جدًا بس هي اللي تفضل ناقصة (زي آخر سطر في الصفحة). */
-function justifyLines(fs) {
-  const inner = mushafInner;
-  if (!inner) return;
-  const innerW = inner.clientWidth;
-  if (!innerW) return;
-  const kids = Array.from(inner.children).filter(k => k.classList && k.classList.contains('ln'));
-  const range = document.createRange();
-  kids.forEach(k => {
-    k.style.wordSpacing = 'normal';
-    const plain = (k.dataset.plain || '').trim();
-    if (!plain) return;
-    const words = plain.split(/\s+/).length;
-    const gaps = Math.max(1, words - 1);
-    range.selectNodeContents(k);
-    const natural = range.getBoundingClientRect().width;
-    if (!natural) return;
-    const target = innerW - 1;
-    const need = target - natural;
-    if (need <= 0.5) return;
-    const cap = fs * 0.30;
-    let ws = Math.min(cap, need / gaps);
-    if (ws < 0.05) return;
-    k.style.wordSpacing = ws.toFixed(2) + 'px';
-    // تأكيد إن السطر مش هيعدّي عرض الصفحة
-    let guard = 0;
-    while (guard++ < 6) {
-      range.selectNodeContents(k);
-      const w = range.getBoundingClientRect().width;
-      if (w <= target + 0.5) break;
-      ws *= 0.94;
-      k.style.wordSpacing = ws.toFixed(2) + 'px';
-    }
-  });
 }
 
 /* ---------- لوحة الآية ---------- */
