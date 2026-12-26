@@ -234,7 +234,7 @@ function render() {
   const sp = $('#tbPos'); if (sp) sp.textContent = 'صفحة ' + d.p + ' · الجزء ' + d.j;
   $('#bandSurah').textContent = s ? `سورة ${s.short}` : '';
   const bandPg = document.getElementById('bandPage');
-  if (bandPg) bandPg.textContent = toAr(d.p);
+  if (bandPg) bandPg.textContent = d.p;
   $('#bandJuz').textContent = `الجزء ${d.j}`;
   $('#pgNum').textContent = d.p;
   const pf = $('#progFill');
@@ -351,7 +351,7 @@ function verseData(key) {
 function highlight(key) {
   $$('[data-v]', mushafInner).forEach(el => el.classList.toggle('hl', el.dataset.v === key));
 }
-function openAyah(key) {
+function openAyah(key, action) {
   state.verse = key;
   highlight(key);
   const toks = verseTokens(key);
@@ -359,7 +359,7 @@ function openAyah(key) {
   const s = state.meta.surahs[surahOf(key) - 1];
   $('#ayahRef').textContent = `${s ? s.short : ''} · الآية ${ayahOf(key)}`;
   $('#ayahText').innerHTML = `${esc(text)} ${anumHTML(key, ' style="vertical-align:middle"')}`;
-  setAction('tafsir');
+  setAction(action || 'tafsir');
   syncActions();
   openSheet('ayahSheet');
 }
@@ -749,7 +749,8 @@ window.AY = {
   loadPage: (n) => loadPage(n),
   highlight: (k) => highlight(k),
   surahOf, ayahOf, openSheet, closeSheet, fit: () => fit(), setTheme,
-  mushafInner: () => mushafInner
+  mushafInner: () => mushafInner,
+  openAyah: (k, a) => openAyah(k, a)
 };
 
 init();
@@ -771,7 +772,7 @@ function tajList() {
       const n = ch.rules.length;
       const sub = `${n} أحكام · ${ready.length} جاهز`;
       return `<button class="tj-chap" data-ch="${ch.id}">
-        <span class="tj-num">${ch.num}</span>
+        <span class="tj-num">${ld(ch.num)}</span>
         <span class="tj-ct"><b>${esc(ch.title)}</b><span>${esc(sub)}</span></span><span class="tj-badge">${ready.length === n ? 'كامل' : 'جاهز'}</span></button>`;
     }).join('') +
       '<div class="tj-note">الشرح والأمثلة من متن «تحفة الأطفال» ومتن «المقدمة الجزرية»، وكل حكم فيه تعريف وشرح مبسّط وصوت وفيديو وأمثلة وتمرين.</div>';
@@ -856,7 +857,7 @@ function tajRuleHTML(ch, rule, d) {
     <div class="tj-sec">تمرين</div>
     <div id="tjQuiz"></div>
 
-    <div class="tj-src">المصادر: ${d.sources.map(s => `${esc(s.name)} · ${esc(s.author)}`).join(' · ')}.<br>
+    <div class="tj-src">المصادر: ${d.sources.map(s => `${esc(ld(s.name))} · ${esc(ld(s.author))}`).join(' · ')}.<br>
     أمثلة الآيات من نص المصحف داخل التطبيق. الشرح الصوتي بصوت Charon، وأمثلة التلاوة بصوت الشيخ الحصري.</div>`;
   return head + body;
 }

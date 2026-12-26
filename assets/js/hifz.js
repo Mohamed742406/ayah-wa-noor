@@ -6,7 +6,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const { read, write, esc, state } = A;
-  const toAr = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  const toAr = n => String(n); // أرقام إنجليزية فقط
   const KEY = 'mushaf.hifz';
   const H = Object.assign({ s: 1, from: 1, to: 7, items: {} }, read(KEY, {}) || {});
   const save = () => write(KEY, H);
@@ -128,7 +128,7 @@
           <button class="hz-again" data-act="reviewall" type="button">كل الورد</button>
         </div>
       </div>
-      <div class="hz-hint">نظام المراجعة: الآية ترجع بعد يوم، ثم يومين، ثم ٤، ٨، ١٦، ٣٢ يوم. لما تثبت ٣ مراجعات تتحول «متقن».</div>`;
+      <div class="hz-hint">نظام المراجعة: الآية ترجع بعد يوم، ثم يومين، ثم 4، 8، 16، 32 يوم. لما تثبت 3 مراجعات تتحول «متقن».</div>`;
   }
 
   function pickKeys() { return keys().filter(k => atxt(k)); }

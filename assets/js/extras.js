@@ -6,7 +6,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const { read, write, esc, state } = A;
-  const toAr = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  const toAr = n => String(n); // أرقام إنجليزية فقط
 
   /* ---------- مواقيت الصلاة: جدة، تقويم أم القرى (حساب على الجهاز) ---------- */
   const DEG = Math.PI / 180;

@@ -414,7 +414,7 @@
       `<div class="set-row"><div class="sr-t">المظهر<span class="sr-s">فاتح أو ليلي</span></div>
         ${seg('theme', [{ v: 'light', t: 'فاتح' }, { v: 'dark', t: 'ليلي' }], th)}</div>
       <div class="set-row"><div class="sr-t">حجم خط المصحف<span class="sr-s">${zoom}%</span></div>
-        ${seg('zoom', [{ v: 80, t: '٨٠' }, { v: 100, t: '١٠٠' }, { v: 120, t: '١٢٠' }, { v: 140, t: '١٤٠' }, { v: 160, t: '١٦٠' }], zoom)}</div>
+        ${seg('zoom', [{ v: 80, t: '80' }, { v: 100, t: '100' }, { v: 120, t: '120' }, { v: 140, t: '140' }, { v: 160, t: '160' }], zoom)}</div>
       <div class="set-row"><div class="sr-t">القارئ الافتراضي<span class="sr-s">${esc(recOf(P.reciter).name)}</span></div>
         <button class="rd-seg-edit" id="setRec" type="button">تغيير</button></div>
       <div class="set-row"><div class="sr-t">عن التطبيق<span class="sr-s">آية ونور — المصحف وأحكام التجويد بصوت الشيخ الحصري</span></div></div>
@@ -436,7 +436,7 @@
 
   /* ---------- الانتقال لصفحة ---------- */
   $('#btnJump').addEventListener('click', () => {
-    const v = window.prompt('رقم الصفحة من ١ إلى ٦٠٤', String(state.page));
+    const v = window.prompt('رقم الصفحة من 1 إلى 604', String(state.page));
     if (v == null) return;
     const n = parseInt(String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
     if (n >= 1 && n <= 604) A.loadPage(n);
