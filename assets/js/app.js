@@ -54,7 +54,8 @@ async function init() {
   state.rw = (window.RW && window.RW.get(hRw || read(LS.rw, 'hafs')).id) || 'hafs';
   document.documentElement.dataset.rw = state.rw;
   document.documentElement.dataset.ayah = (window.RW && window.RW.ayahAudioOf && window.RW.ayahAudioOf(state.rw)) ? '1' : '0';
-  state.clean = read(LS.clean, '0') === '1';
+  state.clean = false;               /* وضع «إخفاء الشرائط» اتغيّر: الدوسة على الصفحة بقت تبدأ التسميع */
+  write(LS.clean, '0');
   document.documentElement.dataset.clean = state.clean ? 'on' : 'off';
   const rwChip = document.getElementById('rwName');
   if (rwChip && window.RW) rwChip.textContent = window.RW.get(state.rw).short;
@@ -842,6 +843,13 @@ function bindUI() {
     clearTimeout(toastT);
     toastT = setTimeout(() => el.classList.remove('on'), 4200);
   };
+  const stageEl = document.getElementById('stage');
+  if (stageEl) {
+    stageEl.addEventListener('click', e => {
+      if (e.__rcl) return;
+      if (window.RCL && RCL.on()) RCL.stop();
+    });
+  }
   if (window.WP) {
     const _sel = WP.onSelect;
     WP.onSelect = (key, i) => { _sel(key, i); if (key && !WP.covered()) wpToast('القارئ ده مفيش توقيتات كلمة بكلمة، فبيتشغّل الآية كاملة'); };
@@ -867,6 +875,7 @@ function bindUI() {
     if (lpEl) { lpEl.classList.remove('press'); lpEl = null; }
   };
   mushafInner.addEventListener('pointerdown', e => {
+    if (window.RCL && RCL.on()) return;
     const el = e.target.closest('.wd');
     if (!el || (e.button && e.button > 0)) return;
     lpCancel();
@@ -900,6 +909,7 @@ function bindUI() {
   }, true);
 
   mushafInner.addEventListener('click', e => {
+    if (window.RCL && RCL.on()) return;
     if (lpFired) { lpFired = false; return; }
     const el = e.target.closest('[data-v]');
     if (!el) { if (wpSel) WP.clear(); return; }
@@ -933,8 +943,11 @@ function bindUI() {
   });
   const mushafEl = $('#mushaf');
   if (mushafEl) mushafEl.addEventListener('click', e => {
+    if (window.RCL && RCL.on()) { RCL.stop(); return; }
     if (e.target.closest('[data-v]')) return;
     if (document.documentElement.dataset.hide === 'on') return;
+    if (wpSel) { WP.clear(); return; }
+    if (window.RCL) { e.__rcl = 1; RCL.start(); return; }
     setClean(!state.clean);
   });
   $('#ppBtn').addEventListener('click', () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
