@@ -1,0 +1,18 @@
+/* ===== ملاءمة صفحة المصحف لعرض الشاشة على الموبايل =====
+   الصفحة تاخد العرض كله (هامش 4-5 بكسل بس) والمساحة بين الشريط العلوي وشريط التحكم،
+   والنص يكبر تلقائيًا على قد المساحة. صفحة المصحف بس، مش باقي الشاشات. */
+@media (max-width: 520px) {
+  .stage { padding: 2px 5px !important; }
+  html[data-pstyle="mushaf"] .stage { padding: 2px 5px 4px !important; }
+  html[data-design="5"] .stage { padding: 2px 5px 2px !important; }
+  html[data-design="2"] .stage { padding: 2px 5px 0 !important; }
+  html[data-design="3"] .stage { padding: 2px 5px 0 !important; }
+  html[data-design="4"] .stage { padding: 2px 5px 2px !important; }
+  .mushaf { max-width: 100% !important; }
+}
+
+/* الفوتر (الجزء/الحزب/رقم الصفحة) مكرر أصلاً في الترويسة والشريط العلوي،
+   وبيطلع فوق شريط التحكم على الموبايل — فبيتخفي على الشاشات الصغيرة. */
+@media (max-width: 520px) {
+  .mushaf-foot { display: none !important; }
+}
