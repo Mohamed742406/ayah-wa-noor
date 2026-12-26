@@ -296,5 +296,6 @@ html[data-design="5"][data-clean="on"] .tabbar{display:none !important}
 html[data-design="5"][data-clean="on"] .stage{padding-top:4px;padding-bottom:4px}
 
 /* حركة تقليب الصفحة: الصفحة الجديدة تيجي من ناحية سحب الإيد */
-@keyframes turnNext{from{transform:translateX(22px);opacity:.35}to{transform:none;opacity:1}}
-@keyframes turnPrev{from{transform:translateX(-22px);opacity:.35}to{transform:none;opacity:1}}
+/* الصفحة اللي بعدها بتيجي من الشمال (زي المصحف الورقي في RTL)، واللي فاتت من اليمين */
+@keyframes turnNext{from{transform:translateX(-22px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes turnPrev{from{transform:translateX(22px);opacity:.35}to{transform:none;opacity:1}}
