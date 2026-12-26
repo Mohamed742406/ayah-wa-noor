@@ -325,8 +325,18 @@ function fit() {
   const fsH = document.documentElement.dataset.pstyle === 'mushaf' ? availH / (15 * 1.85) : availH / (hFactor || 1);
   const zf = (state.zoom || 100) / 100;
   const landFit = window.innerHeight < window.innerWidth && window.innerHeight < 620;
+  /* لو الطول هو اللي محدّد المقاس: نضيّق المسافة بين السطور شوية
+     عشان الخط يكبر وياخد العرض كامل — كده التمديد المطبعي بيفضل طبيعي */
+  let lh = 1.85;
+  if (fsH < fsW * 0.995) {
+    lh = Math.max(1.42, Math.min(1.85, availH / (15 * Math.max(1, fsW))));
+  }
+  inner.style.setProperty('--qlh', lh.toFixed(2));
+  const fsH2 = availH / (15 * lh);
+  const widthLimited = fsW * 0.995 <= fsH2 + 0.01;
+  document.documentElement.dataset.justify = widthLimited ? 'on' : 'off';
   let fs = (landFit ? Math.max(14, Math.min(24, fsW * 0.995))
-                    : Math.max(7, Math.min(30, fsW * 0.995, fsH))) * zf;
+                    : Math.max(7, Math.min(30, fsW * 0.995, fsH2))) * zf;
   if (zf > 1) fs = Math.min(fs, fsW * 1.28);
   const apply = v => inner.style.setProperty('--qfs', v.toFixed(2) + 'px');
   apply(fs);

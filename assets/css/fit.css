@@ -28,6 +28,9 @@
   /* الصفحة تاخد كل المساحة بين الشريط العلوي وشريط التنقل */
   .stage { padding: 2px 5px !important; }
 
+  /* الصفحة تملأ المساحة بالكامل في كل الأشكال (مش بالحساب في الجافاسكربت بس) */
+  .stage > .mushaf { width: 100% !important; height: 100% !important; max-width: 100% !important; }
+
   /* شكل المصحف: الإطار يملأ الصندوق بالكامل (مش نسبة ثابتة) */
   html[data-pstyle="mushaf"] .mushaf {
     aspect-ratio: auto !important;
@@ -97,3 +100,59 @@
   html[data-ctrl="open"] .pagefabs { opacity: 0; pointer-events: none; }
 }
 .pfab.play.on svg { fill: currentColor; stroke: none; }
+
+/* منع تكبير الخط التلقائي من متصفح الموبايل (بيعمل فراغات غريبة بين الكلمات) */
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* لو المقاس محكوم بالطول (شاشة قصيرة): نلغي التمديد المطبعي
+   عشان الكلمات تبقى بمسافات طبيعية والآية متتقطعش */
+html[data-justify="off"] .mushaf-inner .ln,
+html[data-justify="off"] .mushaf-inner .ln.short {
+  text-align: right !important;
+  text-align-last: right !important;
+  word-spacing: normal !important;
+}
+
+/* ============================================================
+   وضع المصحف: الصفحة تغطي الشاشة كلها (ورق مصحف من فوق لتحت)،
+   والشرائط فوق الورق، ومفيش خلفية صور تبان خالص.
+   ============================================================ */
+@media (max-width: 520px) and (orientation: portrait) {
+  html[data-mushaf="on"] .mushaf {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 1;
+  }
+  html[data-mushaf="on"] .mushaf::before { inset: 4px !important; border-radius: 4px !important; }
+  html[data-mushaf="on"] .mushaf::after { display: none !important; }
+
+  html[data-mushaf="on"] .mushaf-inner {
+    top: calc(var(--top-chrome, 118px) + 10px) !important;
+    bottom: calc(var(--bot-chrome, 58px) + 28px) !important;
+    left: 12px !important;
+    right: 12px !important;
+  }
+  html[data-pstyle="mushaf"][data-mushaf="on"] .mushaf-inner { top: calc(var(--top-chrome, 118px) + 34px) !important; }
+  html[data-mushaf="on"] .mushaf-band {
+    top: calc(var(--top-chrome, 118px) + 4px) !important;
+    left: 16px !important; right: 16px !important;
+  }
+
+  /* الشرائط فوق الورق — ورق مصحف، مفيش صورة خلفية */
+  html[data-mushaf="on"] .topbar,
+  html[data-mushaf="on"] .subbar,
+  html[data-mushaf="on"] .tabbar {
+    position: relative;
+    z-index: 4;
+    background-image: none !important;
+    background-color: var(--paper) !important;
+  }
+  html[data-mushaf="on"] .tabbar { border-top-color: rgba(138,106,47,.22) !important; }
+  html[data-mushaf="on"] .progress { background-color: var(--paper); position: relative; z-index: 4; }
+}

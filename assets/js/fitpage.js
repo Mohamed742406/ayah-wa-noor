@@ -11,6 +11,18 @@
     if (!t) return;
     const h = Math.round(t.getBoundingClientRect().height) || 58;
     root.style.setProperty('--tabbar-h', h + 'px');
+    root.style.setProperty('--bot-chrome', h + 'px');
+    // آخر الشريط العلوي (الصف الرئيسي + شريط المعلومات)
+    const bars = ['.topbar', '.subbar', '.progress'];
+    let top = 0;
+    bars.forEach(sel => {
+      const el = $(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > top) top = r.bottom;
+    });
+    if (!top) top = 118;
+    root.style.setProperty('--top-chrome', Math.round(top) + 'px');
   }
   function drawer() { return $('#ctrlDrawer'); }
   function setOpen(v) {
@@ -31,6 +43,11 @@
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>';
   }
 
+  function refit() {
+    measure();
+    try { if (window.AY) { window.AY.sizePage && window.AY.sizePage(); window.AY.fit && window.AY.fit(); } } catch (e) {}
+  }
+
   function refresh() {
     measure();
     const fabs = $('#pageFabs');
@@ -38,7 +55,9 @@
     const onMushaf = !!document.querySelector('.tb-item[data-nav="mushaf"].on');
     const home = document.getElementById('home');
     const homeOpen = home && !home.hidden;
-    fabs.hidden = !(MQ() && onMushaf && !homeOpen);
+    const immersive = MQ() && onMushaf && !homeOpen;
+    if (immersive) root.dataset.mushaf = 'on'; else delete root.dataset.mushaf;
+    fabs.hidden = !immersive;
     if (fabs.hidden) setOpen(false);
   }
 
@@ -71,7 +90,24 @@
     document.addEventListener('click', () => setTimeout(refresh, 60), true);
     window.addEventListener('resize', () => setTimeout(refresh, 80));
     window.addEventListener('orientationchange', () => setTimeout(refresh, 200));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => setTimeout(refit, 120));
+      window.visualViewport.addEventListener('scroll', () => setTimeout(refit, 160));
+    }
     document.addEventListener('visibilitychange', refresh);
+
+    // أي تغيّر في مقاس صندوق النص (شريط المتصفح، متغيرات الشرائط، دوران الشاشة) يعيد الضبط
+    let roT = 0;
+    const inner = document.getElementById('mushafInner');
+    if (window.ResizeObserver && inner) {
+      const ro = new ResizeObserver(() => {
+        clearTimeout(roT);
+        roT = setTimeout(() => { measure(); try { if (window.AY && window.AY.fit) window.AY.fit(); } catch (e) {} }, 120);
+      });
+      ro.observe(inner);
+      const st = document.getElementById('stage');
+      if (st) ro.observe(st);
+    }
 
     ['#audio','#readerAudio'].forEach(sel => {
       const el = document.querySelector(sel);
@@ -79,8 +115,9 @@
     });
     paintFab();
     refresh();
-    setTimeout(refresh, 400);
-    setTimeout(refresh, 1200);
+    setTimeout(() => { refresh(); refit(); }, 400);
+    setTimeout(() => { refresh(); refit(); }, 1200);
+    setTimeout(() => { refresh(); refit(); }, 2600);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

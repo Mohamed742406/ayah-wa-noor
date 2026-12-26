@@ -76,7 +76,7 @@ html[data-pstyle="mushaf"] .mushaf-inner[data-few="1"]{justify-content:space-bet
 
 html[data-pstyle="mushaf"] .ln{
   flex:0 0 auto;
-  line-height:1.85;
+  line-height:var(--qlh,1.85);
   word-spacing:0.02em;
   text-align:justify;text-align-last:justify;
 }
@@ -84,7 +84,7 @@ html[data-pstyle="mushaf"] .ln.short{text-align:justify;text-align-last:justify}
 html[data-pstyle="mushaf"] .hdr,
 html[data-pstyle="mushaf"] .bism{
   flex:0 0 auto;
-  height:calc(var(--qfs,19px) * 1.85);
+  height:calc(var(--qfs,19px) * var(--qlh,1.85));
   display:flex;align-items:center;justify-content:center;
   line-height:1;
 }

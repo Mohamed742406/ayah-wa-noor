@@ -6,7 +6,7 @@
    الكاش بيتشال بس بأمر من الشاشة (زر «امسح التنزيلات»)، مش عند التحديث. */
 'use strict';
 
-const V = 'ayn-6';
+const V = 'ayn-7';
 const SHELL = 'shell-' + V;
 const DATA = 'data-' + V;
 const AUDIO = 'audio-v1';
@@ -44,6 +44,7 @@ const SHELL_FILES = [
   'assets/js/ibadat.js',
   'assets/js/settings.js',
   'assets/fonts/amiri-quran-arabic.woff2',
+  'assets/fonts/hafs.woff2',
   'assets/fonts/plex-arabic-400.woff2',
   'assets/img/logo.webp',
   'assets/img/icon-192.png',
