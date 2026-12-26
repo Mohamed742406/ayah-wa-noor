@@ -133,7 +133,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   html[data-mushaf="on"] .mushaf-inner {
     top: calc(var(--top-chrome, 118px) + 10px) !important;
-    bottom: calc(var(--bot-chrome, 58px) + 28px) !important;
+    bottom: calc(var(--bot-chrome, 58px) + 10px) !important;
     left: 12px !important;
     right: 12px !important;
   }
@@ -157,7 +157,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* ===== سطور خطوط المصحف (QCF): كل سطر بعرض الصفحة، والمسافات متوزعة بالتساوي ===== */
-.mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif; }
+.mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif; padding: 2px 0 10px; }
 .mushaf-inner.qcf .ln.qcf { white-space: nowrap; text-align: right; }
 .mushaf-inner.qcf-flex .ln.qcf {
   display: flex;
