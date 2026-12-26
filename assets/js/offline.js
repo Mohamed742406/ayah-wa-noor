@@ -339,7 +339,7 @@
 
   /* ---------- تسجيل عامل الخدمة ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const SW_URL = 'sw.js?v=ayn-12';
+    const SW_URL = 'sw.js?v=ayn-13';
     window.addEventListener('load', async () => {
       try {
         const hadCtl = !!navigator.serviceWorker.controller;
