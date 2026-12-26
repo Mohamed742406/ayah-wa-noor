@@ -26,23 +26,32 @@
     if (!d) return false;
     const inner = document.getElementById('mushafInner');
     if (!inner) return false;
-    const lns = Array.from(inner.querySelectorAll('.ln'))
-      .filter(l => (l.dataset.font || '') === 'Hafs' && !l.classList.contains('blank'));
-    const keys = Object.keys(d);
-    if (!lns.length || lns.length !== keys.length) return false;
+    const keys = Object.keys(d).map(Number).sort((a, b) => a - b);
+    if (!keys.length) return false;
     setFont(page);
+    const spare = Array.from(inner.children).filter(el => el.classList.contains('hdr') || el.classList.contains('bism'));
+    inner.innerHTML = '';
     const wi = new Map();
-    keys.forEach((k, i) => {
-      const el = lns[i];
-      el.classList.add('qcf');
-      el.innerHTML = d[k].map(([vk, code, ty]) => {
+    const maxLine = keys[keys.length - 1];
+    for (let i = 1; i <= maxLine; i++) {
+      const w = d[String(i)];
+      if (!w) {
+        const sp = spare.shift();
+        if (sp) { sp.classList.add('qcf-aux'); inner.appendChild(sp); }
+        else { const e = document.createElement('div'); e.className = 'ln qcf blank qcf-aux'; e.innerHTML = '&nbsp;'; inner.appendChild(e); }
+        continue;
+      }
+      const el = document.createElement('div');
+      el.className = 'ln qcf';
+      el.dataset.font = 'QCF' + page;
+      el.innerHTML = w.map(([vk, code, ty]) => {
         if (ty === 'e') return `<span class="anum qcf-anum" data-v="${vk}">${code}</span>`;
         const n = wi.get(vk) || 0; wi.set(vk, n + 1);
         return `<span class="wd" data-v="${vk}" data-wi="${n}">${code}</span>`;
       }).join(' ');
-      el.dataset.plain = d[k].map(w => w[1]).join('');
-      el.dataset.font = 'QCF' + page;
-    });
+      el.dataset.plain = w.map(x => x[1]).join('');
+      inner.appendChild(el);
+    }
     inner.classList.add('qcf');
     inner.style.setProperty('--qcf-font', `'QCF${page}'`);
     document.documentElement.dataset.qcf = '1';
@@ -56,6 +65,7 @@
     const inner = document.getElementById('mushafInner');
     if (!inner || !inner.classList.contains('qcf')) return;
     const lines = Array.from(inner.querySelectorAll('.ln.qcf'));
+    const rows = Array.from(inner.children);
     if (!lines.length) return;
     const availW = Math.max(60, inner.clientWidth - 2);
     const availH = Math.max(60, inner.clientHeight - 4);
@@ -74,13 +84,24 @@
     });
     const INK = 1.68;
     let fs = 20 * (availW / maxW);
-    const fsH = availH / (lines.length * INK);
+    const fsH = availH / (rows.length * INK);
     if (fs > fsH) fs = fsH;
-    let lh = availH / (lines.length * fs);
+    let lh = availH / (rows.length * fs);
     if (lh < 1.55) lh = 1.55;
     if (lh > 2.2) lh = 2.2;
     inner.style.setProperty('--qfs', fs.toFixed(2) + 'px');
     inner.style.setProperty('--qlh', lh.toFixed(3));
+    for (let k = 0; k < 8; k++) {
+      const over = inner.scrollHeight - inner.clientHeight;
+      if (over <= 0) break;
+      fs = fs * ((inner.clientHeight - 2) / inner.scrollHeight) * 0.995;
+      lh = availH / (rows.length * fs);
+      if (lh < 1.55) lh = 1.55;
+      if (lh > 2.2) lh = 2.2;
+      inner.style.setProperty('--qfs', fs.toFixed(2) + 'px');
+      inner.style.setProperty('--qlh', lh.toFixed(3));
+      void inner.offsetHeight;
+    }
   }
 
   function apply() {
