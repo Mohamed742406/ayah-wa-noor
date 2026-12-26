@@ -107,6 +107,10 @@ html[data-design="5"] .reciters{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0
 html[data-design="5"] .rec{font:inherit;font-size:12.5px;line-height:1;padding:8px 12px;border-radius:999px;
   border:1px solid rgba(138,106,47,.32);background:#fbf4e4;color:#5f4a20;cursor:pointer}
 html[data-design="5"] .rec.on{background:#8a6a2f;border-color:#8a6a2f;color:#fdf7e9;font-weight:600}
+html[data-design="5"] .rec-grp{margin:0 0 10px}
+html[data-design="5"] .rec-gt{display:inline-block;font-family:'Plex Ar',system-ui,sans-serif;font-size:11px;letter-spacing:.02em;
+  color:#8a6a2f;font-weight:600;margin:0 2px 4px}
+html[data-design="5"][data-theme="dark"] .rec-gt{color:#c9a25e}
 
 /* شريط سفلي: pill واحدة في النص فيها رقم الصفحة والحزب بسهمين على الجانبين */
 html[data-design="5"] .toolbar{

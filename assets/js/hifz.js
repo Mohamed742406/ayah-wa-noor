@@ -45,7 +45,7 @@
   }
 
   /* ---------- الصوت ---------- */
-  const DIR = 'Husary_128kbps';
+  const DIR = () => (window.REC ? window.REC.dirOf((window.AY && AY.read(AY.LS.reciter, 'husary')) || 'husary') : 'Husary_128kbps');
   const pad3 = n => String(n).padStart(3, '0');
   const AU = new Audio();
   AU.preload = 'auto';
@@ -60,7 +60,7 @@
     const ra = $('#readerAudio'); if (ra) ra.pause();
     AULeft = times || 1;
     AUOnEnd = onEnd || null;
-    AU.src = `https://everyayah.com/data/${DIR}/${pad3(s)}${pad3(a)}.mp3`;
+    AU.src = `https://everyayah.com/data/${DIR()}/${pad3(s)}${pad3(a)}.mp3`;
     AU.play().catch(() => { AULeft = 0; if (AUOnEnd) { const f = AUOnEnd; AUOnEnd = null; f(); } });
   }
 

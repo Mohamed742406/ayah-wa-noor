@@ -1,0 +1,39 @@
+/* ===== الروايات: خطوط مجمع الملك فهد لكل رواية + واجهة اختيار القراءة ===== */
+@font-face{font-family:'Warsh';src:url('../fonts/warsh.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Qaloon';src:url('../fonts/qaloon.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+
+html[data-rw="warsh"] .mushaf-inner .ln{font-family:'Warsh','Hafs',serif}
+html[data-rw="qaloon"] .mushaf-inner .ln{font-family:'Qaloon','Hafs',serif}
+html[data-rw="warsh"] .mushaf-inner .hdr,html[data-rw="qaloon"] .mushaf-inner .hdr{font-family:'Plex Ar',system-ui,sans-serif}
+
+/* شريحة الرواية في الشريط العلوي */
+html[data-design="5"] .chip.rw-chip{font-family:'Plex Ar',system-ui,sans-serif}
+html[data-design="5"] .chip.rw-chip b{font-weight:600}
+
+/* نافذة اختيار القراءة */
+.rw-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(40,30,12,.34);backdrop-filter:blur(2px)}
+.rw-modal[hidden]{display:none}
+.rw-sheet{width:100%;max-width:480px;max-height:82vh;overflow:auto;background:#fbf4e4;border-radius:20px 20px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(60,44,14,.22)}
+@media(min-width:720px){.rw-modal{align-items:center}.rw-sheet{border-radius:20px}}
+.rw-hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.rw-hd b{font-size:16px;color:#2f2411}
+.rw-hd button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(138,106,47,.28);background:#fffdf6;color:#5f4a20;font-size:18px;line-height:1;cursor:pointer}
+.rw-note{margin:0 0 12px;font-size:11.5px;line-height:1.7;color:#8a6a2f;font-family:'Plex Ar',system-ui,sans-serif}
+.rw-list{display:flex;flex-direction:column;gap:8px}
+.rw-item{display:block;width:100%;text-align:right;padding:11px 13px;border-radius:14px;border:1px solid rgba(138,106,47,.24);
+  background:#fffdf6;cursor:pointer;font:inherit}
+.rw-item b{display:block;font-size:14px;color:#2f2411}
+.rw-item span{display:block;font-size:11.5px;color:#8a6a2f;margin-top:3px;font-family:'Plex Ar',system-ui,sans-serif}
+.rw-item.on{border-color:#8a6a2f;background:#f3e7cb}
+.rw-item.on b{color:#5f4a20}
+
+/* بطاقة سماع السورة كاملة برواية */
+.rw-card{border:1px solid rgba(138,106,47,.22);border-radius:14px;padding:12px;background:#fffdf6;margin:0 0 10px}
+.rw-ttl{font-size:13px;color:#2f2411;font-weight:600;margin:0 0 8px}
+.rw-play{display:block;width:100%;margin:8px 0 6px;padding:10px;border-radius:12px;border:none;background:#8a6a2f;color:#fdf7e9;
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rw-bar{height:5px;border-radius:999px;background:rgba(138,106,47,.18);overflow:hidden}
+.rw-bar i{display:block;height:100%;width:0;background:#8a6a2f;transition:width .25s linear}
+.rw-time{margin-top:5px;font-size:11px;color:#8a6a2f;font-family:'Plex Ar',system-ui,sans-serif;direction:ltr;text-align:left}
+.rw-msg{font-size:11.5px;line-height:1.7;color:#8a6a2f;margin:8px 0 0;font-family:'Plex Ar',system-ui,sans-serif}

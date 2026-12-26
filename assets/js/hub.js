@@ -156,7 +156,7 @@
              <div class="go">${svg(IC.arrow)}<span>تابع القراءة</span></div>
            </button>`
         : `<button class="home-cont" type="button" data-go="mushaf">
-             <div class="lab"><b>ابدأ من أول المصحف</b><span>0 / 604</span></div>
+             <div class="lab"><b>ابدأ من أول المصحف</b><span dir="ltr">0 / 604</span></div>
              <div class="big">سورة الفاتحة</div>
              <div class="sub">604 صفحة بخط مجمع الملك فهد وتلاوة الحصري</div>
              <div class="go">${svg(IC.arrow)}<span>افتح المصحف</span></div>
@@ -246,9 +246,9 @@
   }
 
   /* ---------------- استماع ---------------- */
-  const REC_DIR = 'Husary_128kbps';
+  const recDir = () => (window.REC ? window.REC.dirOf(AY.read(AY.LS.reciter, 'husary')) : 'Husary_128kbps');
   const pad3 = n => String(n).padStart(3, '0');
-  const ayahUrl = (s, a) => `https://everyayah.com/data/${REC_DIR}/${pad3(s)}${pad3(a)}.mp3`;
+  const ayahUrl = (s, a) => `https://everyayah.com/data/${recDir()}/${pad3(s)}${pad3(a)}.mp3`;
   const PL = { audio: null, list: [], i: 0, on: false };
   function ensureAudio() {
     if (!PL.audio) {

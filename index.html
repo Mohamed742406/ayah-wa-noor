@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/css/hifz.css">
 <link rel="stylesheet" href="assets/css/mushaf-page.css">
 <link rel="stylesheet" href="assets/css/hub.css">
+  <link rel="stylesheet" href="assets/css/riwayat.css">
 </head>
 <body>
 <div class="app">
@@ -50,7 +51,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <span class="chip" id="tbJuz">الجزء 1</span>
-    <button class="chip jump" id="btnJump" type="button">صفحة <b id="tbPage">1</b><i class="chip-prog" id="pgProg"></i></button>
+    <button class="chip rw-chip" id="btnRw" type="button"><b id="rwName">حفص</b></button>
+    <button class="chip jump" id="btnJump" type="button">صفحة <b id="tbPage" dir="ltr">1</b><i class="chip-prog" id="pgProg"></i></button>
     <button class="chip pray" id="btnPray" type="button"><b id="prayName">—</b><span id="prayTime"></span></button>
     <span class="tb-meta hidden"><span id="tbType"></span><span id="tbPos"></span></span>
   </div>
@@ -471,6 +473,8 @@
 
 <audio id="audio" preload="none"></audio>
 <audio id="readerAudio" preload="auto"></audio>
+<script src="assets/js/reciters.js" defer></script>
+<script src="assets/js/riwayat.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/reader.js" defer></script>
 <script src="assets/js/extras.js" defer></script>

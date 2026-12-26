@@ -7,19 +7,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  /* ---------- القراء (everyayah.com — ملفات آية آية، CORS مفتوح) ---------- */
-  const RECITERS = [
-    { id: 'husary',    name: 'محمود خليل الحصري',      sub: 'مرتل',  dir: 'Husary_128kbps',            ini: 'ح' },
-    { id: 'muallim',   name: 'الحصري المعلم',          sub: 'تعليمي', dir: 'Husary_Muallim_128kbps',    ini: 'ح' },
-    { id: 'minshawy',  name: 'محمد صديق المنشاوي',     sub: 'مرتل',  dir: 'Minshawy_Murattal_128kbps', ini: 'م' },
-    { id: 'minshawy2', name: 'محمد صديق المنشاوي',     sub: 'مجود',  dir: 'Minshawy_Mujawwad_192kbps', ini: 'م' },
-    { id: 'abdulbasit',name: 'عبد الباسط عبد الصمد',   sub: 'مرتل',  dir: 'Abdul_Basit_Murattal_192kbps', ini: 'ع' },
-    { id: 'alafasy',   name: 'مشاري العفاسي',          sub: 'مرتل',  dir: 'Alafasy_128kbps',           ini: 'ع' },
-    { id: 'shaatree',  name: 'أبو بكر الشاطري',        sub: 'مرتل',  dir: 'Abu_Bakr_Ash-Shaatree_128kbps', ini: 'ش' },
-    { id: 'maher',     name: 'ماهر المعيقلي',          sub: 'مرتل',  dir: 'MaherAlMuaiqly128kbps',     ini: 'م' },
-    { id: 'sudais',    name: 'عبد الرحمن السديس',      sub: 'مرتل',  dir: 'Abdurrahmaan_As-Sudais_192kbps', ini: 'س' },
-    { id: 'hudhaify',  name: 'علي الحذيفي',            sub: 'مرتل',  dir: 'Hudhaify_128kbps',          ini: 'ح' }
-  ];
+  /* ---------- القراء (القائمة الموحّدة في reciters.js) ---------- */
+  const RECITERS = window.REC.list.map(r => Object.assign({}, r, { sub: r.style, ini: r.name.charAt(0) }));
   const recOf = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 
   /* ---------- حالة القارئ ---------- */

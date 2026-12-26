@@ -1,19 +1,11 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj', tafsir: 'mushaf.tafsir' };
+const LS = { page: 'mushaf.page', marks: 'mushaf.marks', mem: 'mushaf.mem', theme: 'mushaf.theme', reciter: 'mushaf.reciter', pmarks: 'mushaf.pmarks', pstyle: 'mushaf.pstyle', tj: 'mushaf.tj', tafsir: 'mushaf.tafsir', rw: 'mushaf.rw' };
 
-/* القراء المتاحون: كل قارئ له معرّفه على CDN شبكة إسلاميك نتورك ومعدل البِت المتاح له */
-const RECITERS = [
-  { id: 'ar.alafasy',            name: 'مشاري العفاسي',        br: 128 },
-  { id: 'ar.husary',             name: 'محمود خليل الحصري',    br: 128 },
-  { id: 'ar.minshawi',           name: 'محمد صديق المنشاوي',   br: 128 },
-  { id: 'ar.abdulbasitmurattal', name: 'عبد الباسط عبد الصمد', br: 192 },
-  { id: 'ar.shaatree',           name: 'أبو بكر الشاطري',      br: 128 },
-  { id: 'ar.mahermuaiqly',       name: 'ماهر المعيقلي',        br: 128 },
-  { id: 'ar.abdurrahmaansudais', name: 'عبد الرحمن السديس',    br: 192 }
-];
-const curReciter = () => RECITERS.find(r => r.id === read(LS.reciter, 'ar.alafasy')) || RECITERS[0];
+/* القراء: القائمة الموحّدة في reciters.js (مرتل / مجود / تعليمي) */
+const RECITERS = window.REC.list;
+const curReciter = () => RECITERS.find(r => r.id === read(LS.reciter, 'husary')) || RECITERS[0];
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const toAr = n => String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
 const anumHTML = (key, extra = '') => {
@@ -22,7 +14,7 @@ const anumHTML = (key, extra = '') => {
 };
 const TOTAL = 604;
 
-const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100, pstyle: 'current', tjOn: false };
+const state = { meta: null, page: 1, data: null, cache: new Map(), verse: null, action: 'tafsir', req: 0, offsets: [], zoom: 100, pstyle: 'current', tjOn: false, rw: 'hafs' };
 
 const mushaf = $('#mushaf'), mushafInner = $('#mushafInner'), loader = $('#loader');
 
@@ -57,7 +49,12 @@ async function init() {
   document.documentElement.dataset.pstyle = state.pstyle;
   state.tjOn = read(LS.tj, '0') === '1';
   document.documentElement.dataset.tj = state.tjOn ? 'on' : 'off';
-  const saved = parseInt(read(LS.page, 1), 10);
+  const hRw = parseHash().rw;
+  state.rw = (window.RW && window.RW.get(hRw || read(LS.rw, 'hafs')).id) || 'hafs';
+  document.documentElement.dataset.rw = state.rw;
+  const rwChip = document.getElementById('rwName');
+  if (rwChip && window.RW) rwChip.textContent = window.RW.get(state.rw).short;
+  const saved = parseInt(read(window.RWP ? window.RWP.pageKey() : LS.page, 1), 10);
   await loadPage(h.p || saved || 1);
   if (document.fonts) {
     document.fonts.ready.then(() => { fit(); });
@@ -73,11 +70,12 @@ async function init() {
 function parseHash() {
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   const p = parseInt(q.get('p') || '', 10);
-  return { p: Number.isFinite(p) ? p : null, v: q.get('v') || null, s: q.get('s') || null, d: q.get('d') || null };
+  return { p: Number.isFinite(p) ? p : null, v: q.get('v') || null, s: q.get('s') || null, d: q.get('d') || null, rw: q.get('rw') || null };
 }
 
 /* ---------- تحميل الصفحة ---------- */
 async function loadPage(n, force = false) {
+  if (state.rw !== 'hafs' && window.RWP) return window.RWP.load(n);
   n = Math.min(TOTAL, Math.max(1, n));
   if (n === state.page && state.data && !force) return;
   state.page = n;
@@ -478,16 +476,27 @@ function renderBody() {
   const key = state.verse, a = state.action, body = $('#ayahBody'), player = $('#player');
   const d = verseData(key);
   player.hidden = a !== 'listen';
+  if (a === 'listen' && state.rw !== 'hafs' && window.RWP) {
+    body.innerHTML = window.RWP.listenHTML();
+    player.hidden = true;
+    window.RWP.wire();
+    return;
+  }
   if (a === 'listen') {
     const cur = curReciter();
-    body.innerHTML = '<h4>القارئ</h4><div class="reciters" id="reciters">' +
-      RECITERS.map(r => `<button class="rec${r.id === cur.id ? ' on' : ''}" type="button" data-rec="${r.id}">${esc(r.name)}</button>`).join('') +
-      '</div><div class="src-line">التلاوة: Islamic Network CDN — رواية حفص عن عاصم</div>';
+    body.innerHTML = '<h4>القارئ</h4>' + window.REC.styles.map(st => {
+      const items = RECITERS.filter(r => r.style === st);
+      if (!items.length) return '';
+      return `<div class="rec-grp"><span class="rec-gt">${st}</span><div class="reciters" id="reciters-${st}">` +
+        items.map(r => `<button class="rec${r.id === cur.id ? ' on' : ''}" type="button" data-rec="${r.id}">${esc(r.name)}</button>`).join('') +
+        '</div></div>';
+    }).join('') + '<div class="src-line">التلاوة: everyayah.com — رواية حفص عن عاصم</div>';
     $('#plName').textContent = cur.name;
     return;
   }
   if (a === 'tafsir') {
-    body.innerHTML = tfPick() + '<div class="tf-wait">بيت حمّل التفسير…</div>';
+    const rwNote = state.rw !== 'hafs' ? '<div class="src-line">النص والتفسير على رواية حفص</div>' : '';
+    body.innerHTML = tfPick() + rwNote + '<div class="tf-wait">بيت حمّل التفسير…</div>';
     tafBody(key).then(html => {
       if (state.verse !== key || state.action !== 'tafsir') return;
       body.innerHTML = tfPick() + html;
@@ -526,9 +535,8 @@ function renderBody() {
 const audio = $('#audio');
 function playAyah() {
   const key = state.verse, s = surahOf(key), a = ayahOf(key);
-  const g = (state.offsets[s] || 0) + a;
   const r = curReciter();
-  const src = `https://cdn.islamic.network/quran/audio/${r.br}/${r.id}/${g}.mp3`;
+  const src = window.REC.url(r.dir, s, a);
   if (audio.src !== src) { audio.src = src; $('#plFill').style.width = '0%'; $('#plTime').textContent = '0:00'; }
   $('#plName').textContent = r.name;
   audio.play().catch(() => {});
@@ -830,7 +838,7 @@ function setTheme(t) {
 
 /* جسر للوحدات التانية (القارئ، التكبير، البحث) */
 window.AY = {
-  state, LS, read, write, RECITERS, esc, toAr, ld, normAr,
+  state, LS, read, write, RECITERS, esc, toAr, ld, normAr, anumHTML, renderBody,
   loadPage: (n) => loadPage(n),
   highlight: (k) => highlight(k),
   surahOf, ayahOf, openSheet, closeSheet, fit: () => fit(), setTheme,
