@@ -78,6 +78,21 @@ window.RW = {
     const p = n => String(n).padStart(3, '0');
     return 'https://files.quranpedia.net/recitations/' + recId + '/' + p(s) + p(a) + '.mp3';
   },
+  /* خريطة آية الرواية إلى آية حفص المطابقة (للتفسير ومعاني الكلمات) */
+  hafsMaps: {},
+  async hafsMap(id) {
+    if (this.hafsMaps[id]) return this.hafsMaps[id];
+    try {
+      const m = await fetch('data/riwayat/hafsm/' + id + '.json').then(r => r.json());
+      this.hafsMaps[id] = m;
+      return m;
+    } catch (e) { return null; }
+  },
+  async hafsKey(id, s, a) {
+    const m = await this.hafsMap(id);
+    if (!m || !m[s] || !m[s][a - 1]) return s + ':' + a;
+    return s + ':' + m[s][a - 1];
+  },
   ayahRec(id) {
     const list = window.RW.ayahAudioOf(id);
     if (!list) return null;

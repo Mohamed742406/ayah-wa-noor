@@ -71,6 +71,7 @@
   let join = null;      // {k, opts, picked}
   let blank = null;     // {k, words, blanks, picks, opts}
   let rec = null;       // {k, url, recorder, chunks, state}
+  let pgm = null;       // تسميع صفحة: {page, keys, i, all, rec:{...}}
 
   function head(html) { return html; }
 
@@ -79,6 +80,7 @@
     if (!b) return;
     if (view === 'ward') b.innerHTML = viewWard();
     else if (view === 'due') b.innerHTML = viewDue();
+    else if (view === 'pagerec') b.innerHTML = viewPageMem();
     else if (view === 'repeat') b.innerHTML = viewRepeat();
     else if (view === 'join') b.innerHTML = viewJoin();
     else if (view === 'blank') b.innerHTML = viewBlank();
@@ -212,7 +214,101 @@
         <button class="hz-ok" data-act="recstart" type="button">${st === 'rec' ? 'بيتسجل… إيقاف' : 'سجّل صوتك'}</button>
       </div>
       ${rec && rec.url ? `<audio id="hzRecAudio" controls src="${rec.url}" style="width:100%;margin-top:10px"></audio>` : ''}
+      <button class="hz-link" data-act="pagestart" type="button">تسميع صفحة كاملة من غير ما تشوفها</button>
       <div class="hz-meta">${st === 'rec' ? 'بيتسجل دلوقتي، اقفل وانت خلصت.' : (rec && rec.url ? 'اسمع تسجيلك وقارنه بتلاوة القارئ.' : 'اسمع القارئ الأول، بعدين سجّل تسميعك وقارن.')}</div>
+    </div>`;
+  }
+
+  /* ---------- تسميع صفحة كاملة ---------- */
+  function pageKeysOf(d) {
+    const out = [];
+    (d.L || []).forEach(l => {
+      if (l.t !== 'txt') return;
+      l.w.forEach(t => { if (!t[2] && out.indexOf(t[0]) < 0) out.push(t[0]); });
+    });
+    return out;
+  }
+  async function startPageMem() {
+    const page = state.page || 1;
+    await A.loadPage(page);
+    await new Promise(r => setTimeout(r, 420));
+    const keys = pageKeysOf((A.state && A.state.data) || {});
+    if (!keys.length) { alert('الصفحة دي مش محمّلة. افتح المصحف على صفحة تانية وجرب.'); return; }
+    await ayat();
+    pgm = { page, keys, i: -1, all: false, rec: { state: 'idle', url: null, media: null, chunks: [] } };
+    render();
+    startPageRec();
+  }
+  function stopPageRec() {
+    if (!pgm || !pgm.rec) return;
+    const r = pgm.rec;
+    if (r.media && r.media.state !== 'inactive') { try { r.media.stop(); } catch (e) {} }
+    if (r.stream) { try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+    r.state = 'idle';
+  }
+  function startPageRec() {
+    if (!pgm) return;
+    const r = pgm.rec;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { r.state = 'unsupported'; render(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const mr = new MediaRecorder(stream);
+      r.chunks = [];
+      mr.addEventListener('dataavailable', ev => { if (ev.data && ev.data.size) r.chunks.push(ev.data); });
+      mr.addEventListener('stop', () => {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        if (r.chunks.length) {
+          if (r.url) { try { URL.revokeObjectURL(r.url); } catch (e) {} }
+          r.url = URL.createObjectURL(new Blob(r.chunks, { type: 'audio/webm' }));
+        }
+        r.state = 'done';
+        render();
+      });
+      r.media = mr; r.stream = stream; r.state = 'rec';
+      mr.start();
+      render();
+    }).catch(err => { r.state = (err && err.name === 'NotAllowedError') ? 'denied' : 'error'; r.err = (err && err.message) || ''; render(); });
+  }
+  function viewPageMem() {
+    if (!pgm) {
+      return `<div class="hz-card">
+        <div class="hz-h">تسميع صفحة كاملة</div>
+        <div class="hz-res">الصفحة اللي انت واقف عليها في المصحف هي اللي هتتسمّع. الصفحة بتختفي، وكل ما تخلص آية تظهر لوحدها، ولما تخلص الصفحة كلها تظهر كاملة.</div>
+        <div class="hz-row"><button class="hz-ok" data-act="pagestart" type="button">ابدأ تسميع الصفحة ${toAr(state.page || 1)}</button></div>
+      </div>`;
+    }
+    const total = pgm.keys.length;
+    const done = pgm.i + 1;
+    const curK = pgm.i >= 0 && pgm.i < total ? pgm.keys[pgm.i] : null;
+    const r = pgm.rec;
+    const recLine = r.state === 'rec' ? 'بيتسجل دلوقتي… اقرأ براحتك.'
+      : r.state === 'denied' ? 'مفيش إذن للميكروفون، التسميع شغال بس مش بيتسجل.'
+      : r.state === 'unsupported' ? 'المتصفح ده مش بيسجل صوت.'
+      : r.state === 'error' ? 'التسجيل ما اشتغلش: ' + (r.err || 'خطأ في المتصفح')
+      : r.url ? 'تسجيلك جاهز، اسمعه وقارنه بالشيخ.' : 'لسه مفيش تسجيل.';
+    const body = pgm.all
+      ? `<div class="hz-page">${pgm.keys.map(k => `<div class="hz-page-ay"><b>${toAr(+k.split(':')[1])}</b><span>${esc(atxt(k))}</span></div>`).join('')}</div>`
+      : curK
+        ? `<div class="hz-ayah big">${esc(atxt(curK))}</div>`
+        : `<div class="hz-hidden">الصفحة مخفية. ابدأ تقرأ من حفظك، وكل ما تخلص آية دوس «خلصت الآية».</div>`;
+    return `<div class="hz-card">
+      <div class="hz-h">تسميع صفحة ${toAr(pgm.page)}</div>
+      <div class="hz-prog"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div>
+      <div class="hz-meta">${toAr(Math.max(done, 0))} من ${toAr(total)}${curK ? ' · ' + esc(sname(+curK.split(':')[0])) + ' · الآية ' + toAr(+curK.split(':')[1]) : ''}</div>
+      ${body}
+      <div class="hz-row">
+        <button class="hz-ok" data-act="pagenext" type="button"${pgm.all ? ' disabled' : ''}>${curK ? 'خلصت الآية، اللي بعدها' : 'ابدأ أول آية'}</button>
+        <button class="hz-btn" data-act="pageprev" type="button"${done <= 0 ? ' disabled' : ''}>رجّع آية</button>
+      </div>
+      <div class="hz-row">
+        ${curK ? `<button class="hz-btn" data-act="play" data-k="${curK}" type="button">تلاوة الشيخ</button>` : ''}
+        <button class="hz-btn" data-act="pageall" type="button">${pgm.all ? 'اخفي الصفحة تاني' : 'ورّيني الصفحة كلها'}</button>
+      </div>
+      <div class="hz-row">
+        <button class="hz-${r.state === 'rec' ? 'again' : 'ok'}" data-act="pagerec" type="button">${r.state === 'rec' ? 'وقّف التسجيل' : (r.url ? 'سجّل تاني' : 'سجّل صوتك')}</button>
+      </div>
+      ${r.url ? `<audio controls src="${r.url}" style="width:100%;margin-top:8px"></audio>` : ''}
+      <div class="hz-meta">${recLine}</div>
+      <button class="hz-link" data-act="pageclose" type="button">اقفل وضع التسميع</button>
     </div>`;
   }
 
@@ -466,6 +562,22 @@
       if (pg) { await A.loadPage(pg); setTimeout(() => { A.highlight(k); }, 400); }
       return;
     }
+    if (act === 'pagestart') { view = 'pagerec'; await startPageMem(); return; }
+    if (act === 'pagenext') {
+      if (!pgm) return;
+      pgm.i++;
+      if (pgm.i >= pgm.keys.length) { pgm.all = true; pgm.i = pgm.keys.length - 1; stopPageRec(); }
+      render();
+      return;
+    }
+    if (act === 'pageprev') { if (!pgm) return; pgm.all = false; pgm.i = Math.max(-1, pgm.i - 1); render(); return; }
+    if (act === 'pageall') { if (!pgm) return; pgm.all = !pgm.all; render(); return; }
+    if (act === 'pagerec') {
+      if (!pgm) return;
+      if (pgm.rec.state === 'rec') stopPageRec(); else startPageRec();
+      render(); return;
+    }
+    if (act === 'pageclose') { stopPageRec(); pgm = null; view = 'recite'; render(); return; }
     if (act === 'repplay') {
       const kk = $('#hzRepAyah') ? $('#hzRepAyah').value : rep.k;
       rep.k = kk; rep.done = false;

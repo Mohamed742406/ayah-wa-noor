@@ -265,3 +265,13 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-l
 
 /* السحب الأفقي للتنقّل بين الصفحات: لا تخطفه إيماءة الرجوع في المتصفح */
 .stage{touch-action:pan-y}
+
+/* متابعة الكلمة مع الصوت */
+.follow-card{margin:14px 0 6px;padding:12px;border-radius:14px;border:1px solid rgba(201,162,94,.45);background:linear-gradient(160deg,#fffdf6,#f8efdb)}
+.follow-ttl{font-size:13px;font-weight:700;color:#2f2411;margin-bottom:4px}
+.follow-sub{font-size:11.5px;line-height:1.7;color:#8a6a2f;margin-bottom:8px}
+.follow-play{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:none;background:#8a6a2f;color:#fdf7e9;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.follow-msg{font-size:11px;color:#a8552f;margin-top:6px;min-height:14px}
+#ayahText .fw{padding:1px 2px;border-radius:6px;transition:background .12s,color .12s}
+#ayahText .fw.done{color:#8a6a2f}
+#ayahText .fw.on{background:#e9d3a1;color:#2b2113}

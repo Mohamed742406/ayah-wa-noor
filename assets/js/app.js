@@ -514,7 +514,14 @@ function renderBody() {
       return `<div class="rec-grp"><span class="rec-gt">${st}</span><div class="reciters" id="reciters-${st}">` +
         items.map(r => `<button class="rec${r.id === cur.id ? ' on' : ''}" type="button" data-rec="${r.id}">${esc(r.name)}</button>`).join('') +
         '</div></div>';
-    }).join('') + '<div class="src-line">التلاوة: everyayah.com — رواية حفص عن عاصم</div>';
+    }).join('') + '<div class="src-line">التلاوة: everyayah.com — رواية حفص عن عاصم</div>' +
+      `<div class="follow-card">
+         <div class="follow-ttl">تظليل الكلمة مع الصوت</div>
+         <div class="follow-sub">القارئ بيقرأ والسطر بيتظلل كلمة كلمة، عشان تتابع بالسمع والبصر.</div>
+         <div class="reciters">${FOLLOW_RECS.map(r => `<button class="rec${r.id === FOL.rec ? ' on' : ''}" type="button" data-follow="${r.id}">${esc(r.name)}</button>`).join('')}</div>
+         <button class="follow-play" id="followPlay" type="button">شغّل الآية بكلمة بكلمة</button>
+         <div class="follow-msg" id="followMsg"></div>
+       </div>`;
     $('#plName').textContent = cur.name;
     return;
   }
@@ -1096,3 +1103,102 @@ function playEx(i) {
   } else go();
   $('#plName').textContent = TJ_RECITER.name;
 }
+
+
+/* ===== متابعة الكلمة مع الصوت (تلاوة سورة كاملة بتوقيتات كل كلمة) ===== */
+const FOLLOW_RECS = [
+  { id: 208, name: 'الحصري' },
+  { id: 197, name: 'المنشاوي' },
+  { id: 129, name: 'عبد الباسط' },
+  { id: 132, name: 'السديس' }
+];
+const FOL = { rec: 208, cache: {}, au: null, spans: [], words: [], ayah: null, raf: 0, on: false, key: '' };
+function folAudio() {
+  if (!FOL.au) { FOL.au = new Audio(); FOL.au.preload = 'auto'; }
+  return FOL.au;
+}
+async function folTimings(surah) {
+  const k = FOL.rec + ':' + surah;
+  if (FOL.cache[k]) return FOL.cache[k];
+  const r = await fetch('https://api.quranpedia.net/v2/recitations/' + FOL.rec + '/surahs/' + surah).then(x => x.json());
+  const d = r && r.data ? r.data : null;
+  if (!d) return null;
+  FOL.cache[k] = d;
+  return d;
+}
+function folStop(restore) {
+  FOL.on = false;
+  if (FOL.raf) { cancelAnimationFrame(FOL.raf); FOL.raf = 0; }
+  if (FOL.au) { try { FOL.au.pause(); } catch (e) {} }
+  if (restore !== false) folPaint(-1);
+}
+function folPaint(idx) {
+  FOL.spans.forEach((sp, i) => { sp.classList.toggle('on', i === idx); sp.classList.toggle('done', idx >= 0 && i < idx); });
+}
+function folRenderWords(text, host) {
+  const el = host || document.getElementById('ayahText');
+  if (!el) return [];
+  const words = text.split(/\s+/).filter(Boolean);
+  el.innerHTML = words.map((w, i) => `<span class="fw" data-i="${i}">${esc(w)}</span>`).join(' ');
+  return Array.from(el.querySelectorAll('.fw'));
+}
+async function folPlay(keyArg, host) {
+  const key = keyArg || state.verse;
+  if (!key) return;
+  const s = surahOf(key), a = ayahOf(key);
+  const msg = host ? null : document.getElementById('followMsg');
+  if (FOL.on && FOL.key === key) { folStop(); if (msg) msg.textContent = ''; const b = document.getElementById('followPlay'); if (b) b.textContent = 'شغّل الآية بكلمة بكلمة'; return; }
+  folStop(false);
+  if (msg) msg.textContent = 'بيجيب توقيتات التلاوة…';
+  const d = await folTimings(s);
+  if (!d || !d.ayahs) { if (msg) msg.textContent = 'مفيش توقيتات للقارئ ده على السورة دي، جرّب قارئ تاني.'; return; }
+  const ay = d.ayahs.find(x => x.key === key);
+  if (!ay) { if (msg) msg.textContent = 'الآية دي مش موجودة في توقيتات القارئ ده.'; return; }
+  const toks = verseTokens(key);
+  const text = toks.filter(t => !t[2]).map(t => t[1]).join(' ');
+  FOL.spans = folRenderWords(text, host);
+  FOL.words = ay.words || [];
+  FOL.key = key; FOL.ayah = ay;
+  const au = folAudio();
+  if (au.src !== d.url) { au.src = d.url; try { au.load(); } catch (e) {} }
+  const start = (ay.start_ms || 0) / 1000;
+  const end = ay.end_ms || 0;   /* بالملي ثانية، وبنقارن مع t بالملي */
+  if (msg) msg.textContent = '';
+  const b = document.getElementById('followPlay'); if (b) b.textContent = 'وقّف المتابعة';
+  let played = false;
+  const doPlay = () => {
+    if (played) return;
+    played = true;
+    au.play().catch(err => {
+      played = false;
+      const m2 = document.getElementById('followMsg');
+      if (m2) m2.textContent = 'المتصفح منع التشغيل (' + ((err && err.name) || 'خطأ') + ')، دوس تاني.';
+    });
+  };
+  const kick = () => {
+    try { au.currentTime = start; } catch (e) {}
+    au.addEventListener('seeked', doPlay, { once: true });
+    setTimeout(doPlay, 900);
+  };
+  if (au.readyState >= 1) kick(); else au.addEventListener('loadedmetadata', kick, { once: true });
+  FOL.on = true;
+  const n = FOL.words.length;
+  const step = () => {
+    if (!FOL.on) return;
+    const t = au.currentTime * 1000;
+    if (end && t >= end) { au.pause(); folStop(); const bb = document.getElementById('followPlay'); if (bb) bb.textContent = 'شغّل الآية بكلمة بكلمة'; return; }
+    let idx = -1;
+    for (let i = 0; i < n; i++) { const w = FOL.words[i]; if (t >= w.start_ms && t < w.end_ms) { idx = i; break; } }
+    if (idx < 0 && n) { idx = t < FOL.words[0].start_ms ? -1 : n - 1; }
+    const mapped = (n && FOL.spans.length) ? Math.min(FOL.spans.length - 1, Math.round(idx * (FOL.spans.length - 1) / Math.max(1, n - 1))) : idx;
+    folPaint(idx < 0 ? -1 : mapped);
+    FOL.raf = requestAnimationFrame(step);
+  };
+  FOL.raf = requestAnimationFrame(step);
+}
+window.AYFollow = { play: (k, host) => folPlay(k, host), stop: () => folStop(), state: FOL };
+document.addEventListener('click', e => {
+  const rec = e.target.closest('[data-follow]');
+  if (rec) { FOL.rec = parseInt(rec.dataset.follow, 10) || 208; folStop(); renderBody(); return; }
+  if (e.target.closest('#followPlay')) { folPlay(); return; }
+});

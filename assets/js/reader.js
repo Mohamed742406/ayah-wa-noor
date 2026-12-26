@@ -14,7 +14,7 @@
   /* ---------- حالة القارئ ---------- */
   const RATES = [0.75, 1, 1.25, 1.5, 2, 2.5, 3];
   const DEF = { reciter: 'husary', s: 1, from: 1, to: 7, rate: 1, repeatAyah: false, repeatSeg: false,
-                ayahCount: 2, segCount: 2, follow: true, volume: 1 };
+                ayahCount: 2, segCount: 2, follow: true, volume: 1, wordFollow: false };
   let P = Object.assign({}, DEF, read(LS.reader, {}) || {});
   const saveP = () => write(LS.reader, P);
 
@@ -68,8 +68,9 @@
     if (audio.src !== src) audio.src = src;
     audio.playbackRate = P.rate;
     audio.volume = P.volume;
-    if (autoplay !== false) audio.play().catch(() => {});
+    if (autoplay !== false && !P.wordFollow) audio.play().catch(() => {});
     if (P.follow) followAyah(s, a);
+    if (P.wordFollow) startWordFollow(s, a);
   }
   async function followAyah(s, a) {
     const key = keyOf(s, a);
@@ -297,6 +298,24 @@
     el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
   }
 
+  /* ---------- تظليل الكلمة مع الصوت ---------- */
+  function stopWordFollow() {
+    const st = document.getElementById('rdAyahStrip');
+    if (st) { st.hidden = true; st.innerHTML = ''; }
+    if (window.AYFollow) window.AYFollow.stop();
+  }
+  function startWordFollow(s, a) {
+    const st = document.getElementById('rdAyahStrip');
+    if (!st) return;
+    st.hidden = false;
+    st.innerHTML = '<span class="rd-strip-wait">بيجيب توقيتات التلاوة…</span>';
+    const host = st;
+    if (window.AYFollow) {
+      audio.pause();
+      window.AYFollow.play(s + ':' + a, host);
+    }
+  }
+
   /* ---------- ربط الأزرار ---------- */
   $('#rdClose').addEventListener('click', closeReader);
   $('#rdGear').addEventListener('click', () => openPanel('sound'));
@@ -310,6 +329,17 @@
   $$('.rd-tile').forEach(t => t.addEventListener('click', () => {
     const k = t.dataset.rd;
     if (k === 'follow') { P.follow = !P.follow; saveP(); paintNow(); return; }
+    if (k === 'wordfollow') {
+      P.wordFollow = !P.wordFollow; saveP(); paintNow();
+      if (P.wordFollow) {
+        const v = A.state && A.state.verse;
+        if (v) cur = { s: +v.split(':')[0], a: +v.split(':')[1] };
+        else if (!cur) cur = { s: P.s, a: P.from };
+        startWordFollow(cur.s, cur.a);
+      }
+      else stopWordFollow();
+      return;
+    }
     if (k === 'download') { openPanel('download'); return; }
     openPanel(k);
   }));

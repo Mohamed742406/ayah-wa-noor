@@ -57,3 +57,12 @@
 .hz-due-b{width:32px;height:32px;border-radius:50%;border:1px solid rgba(138,106,47,.3);background:#fbf4e4;color:#5f4a20;
   font-size:14px;line-height:1;cursor:pointer;flex:none}
 .hz-due-b.ok{background:#8a6a2f;border-color:#8a6a2f;color:#fdf7e9}
+
+/* تسميع صفحة كاملة */
+.hz-hidden{border:1px dashed rgba(138,106,47,.45);border-radius:14px;padding:26px 16px;text-align:center;
+  color:#8a6a2f;font-size:12.5px;line-height:1.9;background:repeating-linear-gradient(135deg,#fbf4e4,#fbf4e4 10px,#f6ecd8 10px,#f6ecd8 20px)}
+.hz-ayah.big{font-size:19px;line-height:2.1;padding:16px 12px;border-radius:14px;background:#fffdf6;border:1px solid rgba(201,162,94,.5);text-align:center}
+.hz-page{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding:4px}
+.hz-page-ay{display:flex;gap:8px;align-items:flex-start;background:#fffdf6;border:1px solid rgba(201,162,94,.35);border-radius:12px;padding:8px 10px}
+.hz-page-ay b{flex:0 0 auto;font-size:11px;color:#8a6a2f;background:#f3e7cd;border-radius:999px;padding:2px 7px;margin-top:3px}
+.hz-page-ay span{font-size:15px;line-height:1.95;color:#2b2113}

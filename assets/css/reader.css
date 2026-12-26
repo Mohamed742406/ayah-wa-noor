@@ -137,3 +137,12 @@
 .rd-dl-bar{flex:1;height:6px;border-radius:999px;background:rgba(138,106,47,.2);overflow:hidden}
 .rd-dl-bar span{display:block;height:100%;width:0;background:#8a6a2f}
 .rd-dl-txt{font-size:11.5px;color:#6d4f1c;font-weight:700;min-width:64px;text-align:left}
+
+/* شريط الآية مع تظليل الكلمة */
+.rd-strip{margin:10px 4px 4px;padding:12px;border-radius:14px;background:#fffdf6;border:1px solid rgba(201,162,94,.45);
+  font-size:17px;line-height:2.1;text-align:center;color:#2b2113}
+.rd-strip .fw{padding:1px 2px;border-radius:6px;transition:background .12s,color .12s}
+.rd-strip .fw.done{color:#8a6a2f}
+.rd-strip .fw.on{background:#e9d3a1;color:#2b2113}
+.rd-strip-wait{font-size:12px;color:#8a6a2f}
+.rd-tile.on[data-rd="wordfollow"]{background:#f3e7cd;border-color:#c9a25e}
