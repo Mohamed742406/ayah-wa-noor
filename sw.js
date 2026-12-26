@@ -6,7 +6,7 @@
    الكاش بيتشال بس بأمر من الشاشة (زر «امسح التنزيلات»)، مش عند التحديث. */
 'use strict';
 
-const V = 'ayn-10';
+const V = 'ayn-12';
 const SHELL = 'shell-' + V;
 const DATA = 'data-' + V;
 const AUDIO = 'audio-v1';
@@ -105,6 +105,21 @@ self.addEventListener('fetch', e => {
           if (r && r.ok) c.put(req, r.clone()).catch(() => {});
           return r;
         } catch (err) {
+          return hit || Response.error();
+        }
+      })());
+      return;
+    }
+    /* JS/CSS: الشبكة الأول (عشان أي تحديث يوصل فورًا) وبعدين الكاش */
+    if (/\.(js|css)$/.test(u.pathname)) {
+      e.respondWith((async () => {
+        const c = await caches.open(SHELL);
+        try {
+          const r = await fetch(req);
+          if (r && r.ok) c.put(req, r.clone()).catch(() => {});
+          return r;
+        } catch (err) {
+          const hit = await c.match(req, { ignoreSearch: true });
           return hit || Response.error();
         }
       })());
