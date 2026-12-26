@@ -7,6 +7,12 @@
 <title>آية ونور — المصحف وأحكام التجويد</title>
 <meta name="description" content="آية ونور: المصحف وأحكام التجويد بصوت الشيخ الحصري">
 <link rel="icon" href="assets/img/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="آية ونور">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/meta.json" as="fetch" crossorigin>
@@ -477,6 +483,19 @@
   <div class="sheet-scroll" id="prayBody"></div>
 </section>
 
+<!-- بدون نت -->
+<section class="sheet tall" id="offSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">بدون نت</div>
+    <button class="icon-btn ghost" id="offClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll" id="offBody"></div>
+</section>
+<div id="offToast" hidden></div>
+
 <div class="wbar" id="wbar" hidden>
   <span class="wbar-t" id="wbarT">—</span>
   <button class="wbar-b" id="wbarAyah" type="button">
@@ -502,5 +521,6 @@
 <script src="assets/js/asr.js" defer></script>
 <script src="assets/js/hifz.js" defer></script>
 <script src="assets/js/hub.js" defer></script>
+<script src="assets/js/offline.js" defer></script>
 </body>
 </html>
