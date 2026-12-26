@@ -90,8 +90,8 @@
       : `background-image:url(assets/img/bg/${p.id}.svg);background-size:${Math.round(p.size / 1.6)}px`;
     return `<button class="bg-sw${p.id === 'none' ? ' none' : ''}${p.id === cur ? ' on' : ''}${p.photo ? ' lazy' : ''}" data-bgid="${p.id}" type="button" ${st} aria-label="${p.name}"><b>${p.name}</b></button>`;
   }
-  function fill() {
-    const box = document.getElementById('bgGrid');
+  function fill(target) {
+    const box = target || document.getElementById('bgGrid');
     if (!box) return;
     const plain = LIST.filter(p => !p.photo);
     const photos = LIST.filter(p => p.photo);
@@ -102,7 +102,7 @@
       if (!list.length) return;
       html += `<div class="bg-cat">${CATNAME[c] || c}</div><div class="bg-grid">${list.map(swatch).join('')}</div>`;
     });
-    box.outerHTML = html;
+    box.innerHTML = html;
     lazySwatches();
   }
   /* المصغرات تتحمل بس لما تبان في الشاشة */
@@ -125,12 +125,24 @@
     els.forEach(e => io.observe(e));
   }
 
+  function open() {
+    if (window.AYHub && window.AYHub.hideHome) window.AYHub.hideHome();
+    const box = document.getElementById('bgSheetBody');
+    if (box) fill(box);
+    if (A && A.openSheet) A.openSheet('bgSheet');
+  }
+
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bgid]');
-    if (b) { apply(b.dataset.bgid); return; }
+    if (b) {
+      apply(b.dataset.bgid);
+      if (e.target.closest('#bgSheetBody')) setTimeout(() => { if (A && A.closeSheet) A.closeSheet(); }, 260);
+      return;
+    }
+    if (e.target.closest('#bgClose')) { if (A && A.closeSheet) A.closeSheet(); }
   });
 
   /* التطبيق من أول ما الصفحة تفتح */
   if (cur && cur !== 'none') document.documentElement.setAttribute('data-bg', cur);
-  window.AYBG = { apply, fill, list: LIST, current: () => cur };
+  window.AYBG = { apply, fill, open, list: LIST, current: () => cur };
 })();

@@ -186,6 +186,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5 5 0 0 0-5 5c0 4 5 11 5 11s5-7 5-11a5 5 0 0 0-5-5z"/><path d="M9.6 9.2h4.8M12 6.8v4.8"/></svg>
       <span>الحفظ</span>
     </button>
+    <button class="tb-item" id="navSettings" data-nav="settings" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.6 7.2l1.7 1M17.7 15.8l1.7 1M4.6 16.8l1.7-1M17.7 8.2l1.7-1"/></svg>
+      <span>الإعدادات</span>
+    </button>
     <button class="tb-item" data-nav="more" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
       <span>المزيد</span>
@@ -208,6 +212,16 @@
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="set-page" id="setPage" hidden>
+  <header class="setp-top">
+    <button class="setp-back" id="setpBack" type="button" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <b>الإعدادات</b>
+  </header>
+  <div class="setp-body" id="setpBody"></div>
+</div>
+
 
 <!-- لوحة الآية -->
 <section class="sheet" id="ayahSheet" aria-hidden="true">
@@ -523,6 +537,19 @@
   <div class="sheet-scroll" id="gidBody"></div>
 </section>
 
+
+<!-- الخلفيات -->
+<section class="sheet tall" id="bgSheet" aria-hidden="true">
+  <div class="grip"></div>
+  <div class="sheet-top">
+    <div class="sheet-title">الخلفيات</div>
+    <button class="icon-btn ghost" id="bgClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll" id="bgSheetBody"></div>
+</section>
+
 <!-- بدون نت -->
 <section class="sheet tall" id="offSheet" aria-hidden="true">
   <div class="grip"></div>
@@ -562,6 +589,7 @@
 <script src="assets/js/hifz.js" defer></script>
 <script src="assets/js/hub.js" defer></script>
 <script src="assets/js/bg.js" defer></script>
+<script src="assets/js/settings.js" defer></script>
 <script src="assets/js/ibadat.js" defer></script>
 <script src="assets/js/offline.js" defer></script>
 </body>

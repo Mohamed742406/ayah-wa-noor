@@ -435,7 +435,7 @@
       <div class="set-row"><div class="sr-t">حجم خط المصحف<span class="sr-s">${zoom}%</span></div>
         ${seg('zoom', [{ v: 80, t: '80' }, { v: 100, t: '100' }, { v: 120, t: '120' }, { v: 140, t: '140' }, { v: 160, t: '160' }], zoom)}</div>
       <div class="set-row"><div class="sr-t">خلفية الشاشات<span class="sr-s">زخارف إسلامية — صفحة المصحف تفضل نضيفة</span></div></div>
-      <div class="bg-grid" id="bgGrid"></div>
+      <div id="bgGrid"></div>
       <div class="set-row"><div class="sr-t">بدون نت<span class="sr-s">ثبّت التطبيق ونزّل التلاوة والتسميع</span></div>
         <button class="rd-seg-edit" id="setOff" type="button">فتح</button></div>
       <div class="set-row"><div class="sr-t">القارئ الافتراضي<span class="sr-s">${esc(recOf(P.reciter).name)}</span></div>

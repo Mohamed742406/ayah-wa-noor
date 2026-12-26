@@ -40,6 +40,7 @@ const SHELL_FILES = [
   'assets/js/offline.js',
   'assets/js/bg.js',
   'assets/js/ibadat.js',
+  'assets/js/settings.js',
   'assets/fonts/amiri-quran-arabic.woff2',
   'assets/fonts/plex-arabic-400.woff2',
   'assets/img/logo.webp',

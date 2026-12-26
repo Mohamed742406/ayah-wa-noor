@@ -422,3 +422,33 @@ html[data-recall="on"][data-theme="dark"] .mushaf-inner .wd.cur{background:rgba(
   background:#3b2c10;box-shadow:0 0 0 3px rgba(138,106,47,.25)}
 .qb-deg{font-size:22px;font-weight:700;color:#3b2c10}
 .qb-deg em{display:block;font-style:normal;font-size:11px;font-weight:600;color:#8a6a2f;margin-top:4px}
+
+
+/* ===== شاشة الإعدادات الكاملة ===== */
+.set-page{position:fixed;inset:0;z-index:80;background:#f3eee1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  font-family:'Plex Ar',sans-serif;word-spacing:normal;padding-bottom:28px}
+html[data-theme="dark"] .set-page{background:#15110a}
+.setp-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:inherit;border-bottom:1px solid rgba(138,106,47,.18)}
+.setp-top b{font-size:15px;color:#3b2c10}
+html[data-theme="dark"] .setp-top b{color:#f0e6cf}
+.setp-back{width:34px;height:34px;border-radius:11px;border:1px solid rgba(138,106,47,.24);background:#fdf7e9;
+  display:grid;place-items:center}
+.setp-back svg{width:18px;height:18px;fill:none;stroke:#8a6a2f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] .setp-back{background:#241d12;border-color:rgba(212,190,140,.22)}
+html[data-theme="dark"] .setp-back svg{stroke:#d9c79a}
+.setp-body{padding:10px 14px 0}
+.setp-group{background:#fdf7e9;border:1px solid rgba(138,106,47,.18);border-radius:16px;padding:4px 12px;margin-bottom:14px}
+html[data-theme="dark"] .setp-group{background:#241d12;border-color:rgba(212,190,140,.16)}
+.setp-h{font-size:12px;font-weight:700;color:#8a6a2f;margin:14px 2px 8px}
+html[data-theme="dark"] .setp-h{color:#d9c79a}
+.setp-btn{flex:none;height:30px;padding:0 12px;border-radius:10px;border:1px solid #8a6a2f;background:transparent;
+  color:#6d4f1c;font-family:'Plex Ar',sans-serif;font-size:11.5px;font-weight:700}
+html[data-theme="dark"] .setp-btn{color:#e6d7ae;border-color:rgba(212,190,140,.4)}
+.setp-foot{font-size:10.5px;line-height:1.7;color:#9b8a63;text-align:center;padding:6px 6px 16px}
+html[data-theme="dark"] .setp-body .sr-t{color:#f0e6cf}
+html[data-theme="dark"] .setp-body .sr-s{color:#b8a678}
+/* ٧ تبويبات في الشريط السفلي */
+.tabbar .tb-item{flex:1 1 0;min-width:0}
+.tabbar .tb-item span{font-size:9.5px}
+.tabbar .tb-item svg{width:20px;height:20px}

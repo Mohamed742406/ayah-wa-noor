@@ -40,6 +40,7 @@
     next: '<path d="M9 5l7 7-7 7"/>',
     arrow: '<path d="M14 6l-6 6 6 6"/>',
     book: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14H6.5A2.5 2.5 0 0 0 4 20.5z"/>',
+    photo: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
     offline: '<path d="M12 4v9M8.6 10.6L12 14l3.4-3.4"/><path d="M5 16.5a4 4 0 0 1 .8-7.9A5.5 5.5 0 0 1 17 9.2a3.7 3.7 0 0 1 .4 7.3"/><path d="M8 20h8"/>'
   };
   const svg = (p, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${p}</svg>`;
@@ -191,7 +192,8 @@
         ['offline', IC.offline, 'بدون نت', 'ثبّت التطبيق ونزّل التلاوة', 'جديد'],
         ['radio', IC.play, 'الإذاعة', 'إذاعة القرآن الكريم بث مباشر', 'جديد'],
         ['qibla', IC.explore, 'القبلة', 'اتجاه الكعبة من مكانك', 'جديد'],
-        ['guide', IC.book, 'الوضوء والصلاة', 'خطوات الوضوء والصلاة', 'جديد']
+        ['guide', IC.book, 'الوضوء والصلاة', 'خطوات الوضوء والصلاة', 'جديد'],
+        ['bg', IC.photo, 'الخلفيات', 'صور مساجد وزخارف إسلامية', 'جديد']
       ];
       grid.innerHTML = items.map(([k, i, t, s, b]) => `
         <button class="home-card" type="button" data-feat="${k}">
@@ -470,6 +472,7 @@
     radio: { title: 'الإذاعة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openRadio(); } },
     qibla: { title: 'القبلة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openQibla(); } },
     guide: { title: 'الوضوء والصلاة', go: () => { hideHome(); if (window.AYIB) window.AYIB.openGuide(); } },
+    bg: { title: 'الخلفيات', go: () => { hideHome(); if (window.AYBG) window.AYBG.open(); } },
     mushaf: { go: () => act('mushaf') }
   };
   function openFeature(name) {
