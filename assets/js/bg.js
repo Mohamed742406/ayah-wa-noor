@@ -16,7 +16,13 @@
     { id: 'band', name: 'شريط', size: 64 },
     { id: 'paper', name: 'رقّ', size: 60 },
     { id: 'mihrab', name: 'محراب', size: 140 },
-    { id: 'diamond', name: 'معينات', size: 40 }
+    { id: 'diamond', name: 'معينات', size: 40 },
+    { id: 'ph-aqsa2', name: 'المسجد الأقصى', size: 0, photo: 1 },
+    { id: 'ph-alhambra', name: 'قصر الحمراء', size: 0, photo: 1 },
+    { id: 'ph-lotfollah', name: 'الشيخ لطف الله', size: 0, photo: 1 },
+    { id: 'ph-putra', name: 'مسجد بوترا', size: 0, photo: 1 },
+    { id: 'ph-suleyman', name: 'السليمانية', size: 0, photo: 1 },
+    { id: 'ph-badshahi', name: 'بادشاهي', size: 0, photo: 1 }
   ];
   const A = window.AY;
   const read = (k, d) => (A && A.read ? A.read(k, d) : (localStorage.getItem(k) || d));
@@ -37,8 +43,9 @@
     const box = document.getElementById('bgGrid');
     if (!box) return;
     box.innerHTML = LIST.map(p => {
-      const st = p.id === 'none' ? '' :
-        `background-image:url(assets/img/bg/${p.id}.svg);background-size:${Math.round(p.size / 1.6)}px`;
+      const st = p.id === 'none' ? '' : p.photo
+        ? `background-image:url(assets/img/ph/${p.id.slice(3)}.jpg);background-size:cover;background-position:center`
+        : `background-image:url(assets/img/bg/${p.id}.svg);background-size:${Math.round(p.size / 1.6)}px`;
       return `<button class="bg-sw${p.id === 'none' ? ' none' : ''}${p.id === cur ? ' on' : ''}" data-bgid="${p.id}" type="button" style="${st}" aria-label="${p.name}"><b>${p.name}</b></button>`;
     }).join('');
   }

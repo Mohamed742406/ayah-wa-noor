@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ph-aqsa2",
+  "name": "المسجد الأقصى",
+  "file": "assets/img/ph/aqsa2.jpg",
+  "bytes": 49650,
+  "license": "CC BY 2.5",
+  "author": "רחל וייסלר",
+  "source": "https://commons.wikimedia.org/wiki/File:143869_temple_mount_jerusalem_PikiWiki_Israel.jpg",
+  "title": "File:143869 temple mount jerusalem PikiWiki Israel.jpg"
+ },
+ {
+  "id": "ph-alhambra",
+  "name": "قصر الحمراء",
+  "file": "assets/img/ph/alhambra.jpg",
+  "bytes": 101935,
+  "license": "CC BY-SA 4.0",
+  "author": "Mervat",
+  "source": "https://commons.wikimedia.org/wiki/File:Alhambra_-_Court_of_the_Lions.jpg",
+  "title": "File:Alhambra - Court of the Lions.jpg"
+ },
+ {
+  "id": "ph-lotfollah",
+  "name": "الشيخ لطف الله",
+  "file": "assets/img/ph/lotfollah.jpg",
+  "bytes": 259313,
+  "license": "CC BY-SA 4.0",
+  "author": "Amir Pashaei",
+  "source": "https://commons.wikimedia.org/wiki/File:A_lady_visiting_Sheikh_Lotfollah_Mosque.jpg",
+  "title": "File:A lady visiting Sheikh Lotfollah Mosque.jpg"
+ },
+ {
+  "id": "ph-putra",
+  "name": "مسجد بوترا",
+  "file": "assets/img/ph/putra.jpg",
+  "bytes": 117274,
+  "license": "CC BY 4.0",
+  "author": "Philip Nalangan",
+  "source": "https://commons.wikimedia.org/wiki/File:Putra_Mosque_Putrajaya_Malaysia.jpg",
+  "title": "File:Putra Mosque Putrajaya Malaysia.jpg"
+ },
+ {
+  "id": "ph-suleyman",
+  "name": "السليمانية",
+  "file": "assets/img/ph/suleyman.jpg",
+  "bytes": 73550,
+  "license": "CC BY-SA 3.0",
+  "author": "Moonik",
+  "source": "https://commons.wikimedia.org/wiki/File:Courtyard_of_the_S%C3%BCleymaniye_Mosque_in_Istanbul,_Turkey_005.jpg",
+  "title": "File:Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 005.jpg"
+ },
+ {
+  "id": "ph-badshahi",
+  "name": "بادشاهي",
+  "file": "assets/img/ph/badshahi.jpg",
+  "bytes": 67216,
+  "license": "CC BY-SA 4.0",
+  "author": "Muhammad Umair Mirza",
+  "source": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_(Lahore).jpg",
+  "title": "File:Badshahi Mosque (Lahore).jpg"
+ }
+]
