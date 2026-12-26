@@ -64,6 +64,8 @@
   function layout() {
     const inner = document.getElementById('mushafInner');
     if (!inner || !inner.classList.contains('qcf')) return;
+    inner.style.height = '';
+    inner.style.minHeight = '';
     const lines = Array.from(inner.querySelectorAll('.ln.qcf'));
     const rows = Array.from(inner.children);
     if (!lines.length) return;
