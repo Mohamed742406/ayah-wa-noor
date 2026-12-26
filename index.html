@@ -477,9 +477,23 @@
   <div class="sheet-scroll" id="prayBody"></div>
 </section>
 
+<div class="wbar" id="wbar" hidden>
+  <span class="wbar-t" id="wbarT">—</span>
+  <button class="wbar-b" id="wbarAyah" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l11 7-11 7z"/></svg><span>الآية</span>
+  </button>
+  <button class="wbar-b" id="wbarPanel" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>التفاصيل</span>
+  </button>
+  <button class="wbar-x" id="wbarX" type="button" aria-label="إغلاق">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</div>
+
 <audio id="audio" preload="none"></audio>
 <audio id="readerAudio" preload="auto"></audio>
 <script src="assets/js/reciters.js" defer></script>
+<script src="assets/js/wordplay.js" defer></script>
 <script src="assets/js/riwayat.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/reader.js" defer></script>

@@ -275,3 +275,33 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-l
 #ayahText .fw{padding:1px 2px;border-radius:6px;transition:background .12s,color .12s}
 #ayahText .fw.done{color:#8a6a2f}
 #ayahText .fw.on{background:#e9d3a1;color:#2b2113}
+
+/* ===== شريط الكلمة/الآية المختارة + تظليل الكلمة مع الصوت ===== */
+.wbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 12px 4px 10px;border-radius:12px;overflow:hidden;max-width:calc(100vw - 12px);
+  background:#fdf7e9;border:1px solid rgba(169,127,54,.34);box-shadow:0 8px 20px rgba(60,40,10,.18);font-family:'Plex Ar',sans-serif}
+.wbar[hidden]{display:none}
+.wbar-t{flex:1 1 auto;min-width:0;font-family:'Hafs','Amiri Quran',serif;font-size:16px;line-height:1.9;color:#3b2c10;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.wbar-b{display:flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(169,127,54,.3);background:#f3e9d2;color:#5a4213;font-family:'Plex Ar',sans-serif;font-size:12px;font-weight:700}
+.wbar-b svg{width:12px;height:12px;fill:currentColor}
+.wbar-b:active{background:#e9dcbe}
+.wbar-x{width:26px;height:26px;border:none;background:transparent;display:grid;place-items:center;padding:0}
+.wbar-x svg{width:13px;height:13px;stroke:#6d4f1c;stroke-width:2;fill:none;stroke-linecap:round}
+html[data-theme="dark"] .wbar{background:#2a2118;border-color:rgba(201,162,94,.4);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+html[data-theme="dark"] .wbar-t{color:#f0e2c6}
+html[data-theme="dark"] .wbar-b{background:#3a2d1e;color:#e6d3ae;border-color:rgba(201,162,94,.35)}
+html[data-theme="dark"] .wbar-x svg{stroke:#d9c39a}
+.wd.sel,.aw.sel{background:#a97f36!important;border-radius:5px;box-shadow:0 0 0 2px #8a6a2f!important;color:#fdf7e9!important}
+.wd.on,.aw.on{background:rgba(212,175,106,.92)!important;border-radius:5px;color:#241a08!important;box-shadow:0 0 0 2px rgba(169,127,54,.55)!important}
+html[data-theme="dark"] .wd.sel,html[data-theme="dark"] .aw.sel{background:#c9a25e!important;box-shadow:0 0 0 2px #e0be7d!important;color:#1d1710!important}
+html[data-theme="dark"] .wd.on,html[data-theme="dark"] .aw.on{background:rgba(224,190,125,.92)!important;color:#1d1710!important;box-shadow:0 0 0 2px rgba(201,162,94,.6)!important}
+.aw{cursor:pointer;border-radius:4px;transition:background .16s}
+.wbar.load .wbar-t{animation:wbarPulse .9s ease-in-out infinite}
+@keyframes wbarPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.wp-toast{position:fixed;left:50%;transform:translate(-50%,8px);bottom:calc(env(safe-area-inset-bottom,0px) + 200px);z-index:61;
+  max-width:calc(100vw - 40px);padding:9px 14px;border-radius:12px;background:rgba(47,36,17,.94);color:#fdf7e9;
+  font-family:'Plex Ar',sans-serif;font-size:12px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.wp-toast.on{opacity:1;transform:translate(-50%,0)}
+.tap-hint{margin:6px 0 10px;padding:9px 11px;border-radius:11px;background:rgba(169,127,54,.1);border:1px solid rgba(169,127,54,.22);
+  font-family:'Plex Ar',sans-serif;font-size:12px;line-height:1.8;color:#5a4213}
+html[data-theme="dark"] .tap-hint{background:rgba(201,162,94,.12);border-color:rgba(201,162,94,.3);color:#e6d3ae}

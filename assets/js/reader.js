@@ -437,7 +437,7 @@
       <div class="set-row"><div class="sr-t">القارئ الافتراضي<span class="sr-s">${esc(recOf(P.reciter).name)}</span></div>
         <button class="rd-seg-edit" id="setRec" type="button">تغيير</button></div>
       <div class="set-row"><div class="sr-t">عن التطبيق<span class="sr-s">آية ونور — المصحف وأحكام التجويد بصوت الشيخ الحصري</span></div></div>
-      <div class="set-row"><div class="sr-t">المصادر<span class="sr-s">النص: مصحف المدينة (KFGQPC) · التلاوات: everyayah.com · التجويد: مداد</span></div></div>`;
+      <div class="set-row"><div class="sr-t">المصادر<span class="sr-s">النص: مصحف المدينة (KFGQPC) · التلاوات: everyayah.com · توقيتات الكلمات: quran-align (CC BY 4.0) · التجويد: مداد</span></div></div>`;
     A.openSheet('setSheet');
   }
   $('#setClose').addEventListener('click', () => A.closeSheet());
