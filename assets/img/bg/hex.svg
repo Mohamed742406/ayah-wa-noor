@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="48" viewBox="0 0 84 48">
+<g fill="none" stroke="#8a6a2f" stroke-opacity=".16" stroke-width="1.1">
+<path d="M0 24l14-24h28l14 24-14 24H14z"/>
+<path d="M56 24l14-24h28l14 24-14 24H70z"/>
+<path d="M-56 24L-42 0h28l14 24-14 24h-28z"/>
+<path d="M28 -24L42 0 28 24" opacity=".7"/><path d="M56 24L70 48" opacity=".7"/>
+</g></svg>

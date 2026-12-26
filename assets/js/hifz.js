@@ -65,7 +65,7 @@
   }
 
   /* ---------- العرض ---------- */
-  let view = 'ward';
+  let view = 'plan';
   let rev = null;       // مراجعة: {list, i}
   let rep = { k: null, n: 5, done: false };
   let join = null;      // {k, opts, picked}
@@ -79,7 +79,9 @@
   function render() {
     const b = $('#hzBody');
     if (!b) return;
-    if (view === 'ward') b.innerHTML = viewWard();
+    if (view === 'plan') b.innerHTML = viewPlan();
+    else if (view === 'muallim') b.innerHTML = viewMu();
+    else if (view === 'ward') b.innerHTML = viewWard();
     else if (view === 'due') b.innerHTML = viewDue();
     else if (view === 'pagerec') b.innerHTML = viewPageMem();
     else if (view === 'recite1') b.innerHTML = viewRecite1();
@@ -687,6 +689,179 @@
       </div>`;
   }
 
+
+  /* ================= خطة الحفظ والمراجعة ================= */
+  const PKEY = 'mushaf.plan';
+  const PL = Object.assign({ on: false, s: 1, a: 1, per: 5, started: 0, log: {} }, read(PKEY, {}) || {});
+  const plSave = () => write(PKEY, PL);
+  let planSetup = false, plPer = PL.per || 5;
+
+  const ayWord = n => n === 1 ? 'آية' : n === 2 ? 'آيتين' : (n >= 3 && n <= 10) ? 'آيات' : 'آية';
+  const clean = t => String(t || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+  const TOT = () => (state.meta ? state.meta.surahs.reduce((n, x) => n + x.ayahs, 0) : 6236);
+  function ayahIndex(s, a) {
+    let n = 0;
+    for (let i = 0; i < s - 1; i++) n += state.meta.surahs[i].ayahs;
+    return n + a;
+  }
+  function planRange() {
+    const max = state.meta.surahs[PL.s - 1].ayahs;
+    const a2 = Math.min(max, PL.a + plPer - 1);
+    return { s: PL.s, a1: PL.a, a2 };
+  }
+  function streak() {
+    let n = 0, d = dayNum();
+    while (PL.log[d - n]) n++;
+    return n;
+  }
+  const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function dueRows() {
+    const out = [];
+    const today = dayNum();
+    for (let i = 0; i < 7; i++) {
+      const d = today + i;
+      const n = Object.keys(H.items).filter(k => H.items[k] && H.items[k].d === d).length;
+      const late = i === 0 ? Object.keys(H.items).filter(k => H.items[k] && H.items[k].d < d).length : 0;
+      const wd = WD[new Date(Date.now() + i * DAY).getDay()];
+      out.push({ i, label: i === 0 ? 'النهاردة' : i === 1 ? 'بكرة' : wd, n: n + late });
+    }
+    return out;
+  }
+
+  function viewPlan() {
+    const on = PL.on;
+    const idx = on ? ayahIndex(PL.s, PL.a) : 0;
+    const rawPct = on ? idx / TOT() * 100 : 0;
+    const pct = on ? Math.min(100, Math.round(rawPct)) : 0;
+    const pctTxt = rawPct >= 10 ? toAr(Math.round(rawPct)) + '%' : toAr(Math.round(rawPct * 10) / 10) + '%';
+    const doneToday = !!(PL.log && PL.log[dayNum()]);
+    const rng = on ? planRange() : null;
+    const due = allDue();
+    const rows = dueRows().map(r => `<div class="hz-tr${r.n ? '' : ' zero'}">
+        <b>${r.label}</b><span>${r.n ? toAr(r.n) + ' ' + ayWord(r.n) + ' للمراجعة' : 'مفيش'}</span>
+        ${r.i === 0 && r.n ? '<button class="hz-mini" data-act="reviewtoday" type="button">راجع</button>' : ''}
+      </div>`).join('');
+
+    const head = `<div class="hz-card hz-jr">
+        <div class="hz-jr-top">
+          <span class="hz-jr-ic">۞</span>
+          <div class="hz-jr-t"><b>حفظ القرآن</b><span>رحلة الحفظ والمراجعة</span></div>
+          ${streak() > 1 ? `<i class="hz-streak">${toAr(streak())} يوم متتابع</i>` : ''}
+        </div>
+        <div class="hz-jr-bar"><i style="width:${pct}%"></i></div>
+        <div class="hz-jr-meta">${on
+          ? `انت وقفت عند <b>${esc(clean(sname(PL.s)))}</b> · الآية ${toAr(PL.a)} — حفظت ${toAr(idx)} ${ayWord(idx)} — ${pctTxt} من المصحف`
+          : 'لسه مبدئتش. اختار منين تبدأ وكام آية في اليوم، والتطبيق يفضل يوريك انت واقف فين ويفكّرك تراجع.'}</div>
+        ${on ? '' : `<button class="hz-big" data-act="plansetup" type="button">ابدأ</button>`}
+      </div>`;
+
+    const setup = (!on && planSetup) ? `<div class="hz-card">
+        <div class="hz-h">منين تبدأ؟</div>
+        <div class="hz-seg">
+          <select id="plSurah">${state.meta.surahs.map(x => `<option value="${x.n}"${x.n === PL.s ? ' selected' : ''}>${x.n}. ${esc(clean(sname(x.n)))}</option>`).join('')}</select>
+          <input id="plAyah" type="number" min="1" value="${PL.a}" aria-label="من آية">
+        </div>
+        <div class="hz-h">كام آية في اليوم؟</div>
+        <div class="hz-chips">
+          ${[3, 5, 10, 20].map(n => `<button data-plper="${n}" class="${n === plPer ? 'on' : ''}" type="button">${toAr(n)} آيات</button>`).join('')}
+        </div>
+        <button class="hz-ok" data-act="planstart" type="button">يلا نبدأ</button>
+      </div>` : '';
+
+    const today = on ? `<div class="hz-card">
+        <div class="hz-h">ورد النهاردة ${doneToday ? '<i class="hz-done">✓ خلص</i>' : ''}</div>
+        <div class="hz-ref">${esc(clean(sname(rng.s)))} · من الآية ${toAr(rng.a1)} إلى ${toAr(rng.a2)}</div>
+        <div class="hz-ayah small">${esc(atxt(rng.s + ':' + rng.a1))}${rng.a2 > rng.a1 ? ' …' : ''}</div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="plantoday" type="button">${doneToday ? 'افتح الورد تاني' : 'ابدأ الحفظ'}</button>
+          ${doneToday ? '' : `<button class="hz-again" data-act="plandone" type="button">خلصت الورد</button>`}
+        </div>
+        <div class="hz-meta">${due.length ? `عندك ${toAr(due.length)} ${ayWord(due.length)} مستحقة للمراجعة النهاردة` : 'مفيش مراجعة مستحقة النهاردة'}</div>
+      </div>` : '';
+
+    return head + setup + today + `<div class="hz-card">
+        <div class="hz-h">جدول المراجعة</div>
+        <div class="hz-tbl">${rows}</div>
+        <div class="hz-meta">كل آية بتحفظها بترجع لك بكرة، وبعد 3 أيام، وبعد أسبوع، وبعد 14، وبعد شهر.</div>
+      </div>`;
+  }
+
+  /* ================= المصحف المعلّم · ترديد ================= */
+  const MU = { on: false, s: 1, from: 1, to: 7, i: 1, phase: 'idle', hide: false, gap: 1, timer: 0, left: 0 };
+  const MUDIR = 'Husary_Muallim_128kbps';
+  const MUAU = new Audio();
+  MUAU.preload = 'auto';
+  MUAU.addEventListener('ended', () => { if (MU.on && MU.phase === 'play') muWait(); });
+
+  function muSetState(t) { const e = $('#muState'); if (e) e.textContent = t; }
+  function muUrl(s, a) { return `https://everyayah.com/data/${MUDIR}/${pad3(s)}${pad3(a)}.mp3`; }
+  function muPlay() {
+    if (!MU.on) return;
+    MU.phase = 'play';
+    MUAU.src = muUrl(MU.s, MU.i);
+    MUAU.play().catch(() => { muSetState('مش عارف يشغّل التلاوة. جرّب تاني.'); });
+    muSetState(`الشيخ بيقرأ · ${toAr(MU.i)} من ${toAr(MU.to)}`);
+    muPaintCard();
+  }
+  function muWait() {
+    MU.phase = 'wait';
+    const d = MUAU.duration && isFinite(MUAU.duration) ? MUAU.duration : 6;
+    MU.left = Math.max(3, Math.round(d * MU.gap));
+    muSetState(`دورك · ردّد وراه (${toAr(MU.left)})`);
+    clearInterval(MU.timer);
+    MU.timer = setInterval(() => {
+      MU.left--;
+      if (MU.left > 0) { muSetState(`دورك · ردّد وراه (${toAr(MU.left)})`); return; }
+      clearInterval(MU.timer);
+      if (!MU.on) return;
+      if (MU.i >= MU.to) { muStop(true); return; }
+      MU.i++; muPlay();
+    }, 1000);
+    muPaintCard();
+  }
+  function muStop(finished) {
+    MU.on = false; MU.phase = 'idle';
+    clearInterval(MU.timer);
+    try { MUAU.pause(); } catch (e) {}
+    muSetState(finished ? 'خلص المقطع — أحسنت' : 'وقفنا. تقدر تكمل من «ابدأ الترديد»');
+    muPaintCard();
+  }
+  function muPaintCard() {
+    const box = $('#muCard');
+    if (!box) return;
+    const key = MU.s + ':' + MU.i;
+    box.innerHTML = `<div class="hz-ref">${esc(clean(sname(MU.s)))} · ${toAr(MU.i)} من ${toAr(MU.to)}</div>
+      <div class="hz-ayah mu-${MU.phase}${MU.hide && MU.phase === 'wait' ? ' blurred' : ''}">${esc(atxt(key))}</div>
+      <div class="hz-row">
+        <button class="hz-btn" data-act="murep" type="button">أعد الآية</button>
+        <button class="hz-btn" data-act="munext" type="button">اللي بعدها</button>
+        <button class="hz-again" data-act="muhide" type="button">${MU.hide ? 'اظهر النص' : 'خبّي النص'}</button>
+      </div>
+      <div class="hz-meta">${MU.phase === 'wait' ? 'دورك: ردّد الآية بصوتك، وبعد الثواني دي التطبيق يكمل لوحده.' : 'اسمع الشيخ، وبعد ما يسكت يبدأ دورك.'}</div>`;
+  }
+  function viewMu() {
+    const max = state.meta.surahs[MU.s - 1].ayahs;
+    const opts = state.meta.surahs.map(x => `<option value="${x.n}"${x.n === MU.s ? ' selected' : ''}>${x.n}. ${esc(clean(sname(x.n)))}</option>`).join('');
+    return `<div class="hz-card">
+        <div class="hz-h">المصحف المعلّم · ترديد</div>
+        <div class="hz-meta">الشيخ الحصري يقرأ الآية، وبعدها يسكت قدر التلاوة، وتردّد انت. وبعدها يكمل لوحده للآية اللي بعدها.</div>
+        <div class="hz-seg">
+          <select id="muSurah">${opts}</select>
+          <input id="muFrom" type="number" min="1" max="${max}" value="${MU.from}" aria-label="من آية">
+          <input id="muTo" type="number" min="1" max="${max}" value="${MU.to}" aria-label="إلى آية">
+        </div>
+        <div class="hz-chips">
+          ${[1, 1.5, 2].map(g => `<button data-mugap="${g}" class="${g === MU.gap ? 'on' : ''}" type="button">${g === 1 ? 'وقفة قصيرة' : g === 1.5 ? 'وقفة وسط' : 'وقفة طويلة'}</button>`).join('')}
+        </div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="mustart" type="button">ابدأ الترديد</button>
+          <button class="hz-again" data-act="mustop" type="button">قف</button>
+        </div>
+        <div class="hz-meta" id="muState">${MU.on ? 'شغال' : 'جاهز'}</div>
+      </div>
+      <div class="hz-card" id="muCard"></div>`;
+  }
+
   window.AYHifz = { add: addKey, del: delKey, due: allDue, badge: paintBadge, vad: (v) => { if (pgm && pgm.rec) pgm.rec.forceRms = (v === null ? undefined : v); }, say: (t) => speechSay(t), page: () => pgm };
 
   /* ---------- الأحداث ---------- */
@@ -705,6 +880,17 @@
   const body = $('#hzBody');
   if (body) body.addEventListener('change', e => {
     if (e.target.id === 'hzRepAyah') { rep.k = e.target.value; rep.done = false; render(); }
+    if (e.target.id === 'muSurah') {
+      MU.s = parseInt(e.target.value, 10); MU.from = 1; MU.to = Math.min(state.meta.surahs[MU.s - 1].ayahs, 7);
+      MU.on = false; MU.phase = 'idle'; clearInterval(MU.timer); try { MUAU.pause(); } catch (er) {} render(); return;
+    }
+    if (e.target.id === 'muFrom' || e.target.id === 'muTo') {
+      const max = state.meta.surahs[MU.s - 1].ayahs;
+      let f = parseInt(($('#muFrom') || {}).value, 10) || 1;
+      let t = parseInt(($('#muTo') || {}).value, 10) || f;
+      f = Math.max(1, Math.min(max, f)); t = Math.max(f, Math.min(max, t));
+      MU.from = f; MU.to = t; render(); return;
+    }
     if (e.target.id === 'hzRecAyah') { if (rec && rec.url) URL.revokeObjectURL(rec.url); rec = { k: e.target.value, url: null, state: 'idle' }; render(); }
   });
   if (body) body.addEventListener('click', async e => {
@@ -720,6 +906,42 @@
     }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act, k = b.dataset.k;
+    const pl = e.target.closest('[data-plper]');
+    if (pl) { plPer = parseInt(pl.dataset.plper, 10); PL.per = plPer; plSave(); render(); return; }
+    const mg = e.target.closest('[data-mugap]');
+    if (mg) { MU.gap = parseFloat(mg.dataset.mugap); render(); return; }
+    if (act === 'plansetup') { planSetup = true; render(); return; }
+    if (act === 'planstart') {
+      const sv = $('#plSurah'), av = $('#plAyah');
+      const sN = sv ? parseInt(sv.value, 10) : PL.s;
+      const aN = av ? Math.max(1, Math.min(state.meta.surahs[sN - 1].ayahs, parseInt(av.value, 10) || 1)) : 1;
+      PL.on = true; PL.s = sN; PL.a = aN; PL.per = plPer; PL.started = dayNum(); PL.log = PL.log || {};
+      plSave(); planSetup = false; render(); return;
+    }
+    if (act === 'plantoday') {
+      const r = planRange();
+      A.closeSheet();
+      const pg = (AY.get(r.s + ':' + r.a1) || {}).p;
+      if (pg) await A.loadPage(pg);
+      setTimeout(() => { A.highlight(r.s + ':' + r.a1); }, 500);
+      return;
+    }
+    if (act === 'plandone') {
+      const r = planRange();
+      for (let a = r.a1; a <= r.a2; a++) addKey(r.s + ':' + a);
+      PL.a = r.a2 + 1;
+      if (PL.a > state.meta.surahs[PL.s - 1].ayahs) { PL.s = Math.min(114, PL.s + 1); PL.a = 1; }
+      PL.log[dayNum()] = 1; plSave(); paintBadge(); render(); return;
+    }
+    if (act === 'reviewtoday') { view = 'due'; revDue = false; render(); return; }
+    if (act === 'mustart') {
+      MU.on = true; MU.i = MU.from; MU.s = MU.s;
+      muPlay(); return;
+    }
+    if (act === 'mustop') { muStop(false); return; }
+    if (act === 'murep') { if (!MU.on) { MU.on = true; } MU.phase = 'play'; muPlay(); return; }
+    if (act === 'munext') { if (MU.i < MU.to) { MU.i++; MU.on = true; muPlay(); } return; }
+    if (act === 'muhide') { MU.hide = !MU.hide; muPaintCard(); return; }
     if (act === 'saverange') {
       const s = parseInt($('#hzSurah').value, 10);
       let f = parseInt($('#hzFrom').value, 10) || 1;

@@ -1,0 +1,38 @@
+/* ===== خلفيات الشاشات (زخارف إسلامية) — صفحة المصحف مش متأثرة ===== */
+html[data-bg="khatam"]   { --bg-tile:url(../img/bg/khatam.svg);   --bg-size:96px }
+html[data-bg="circles"]  { --bg-tile:url(../img/bg/circles.svg);  --bg-size:80px }
+html[data-bg="hex"]      { --bg-tile:url(../img/bg/hex.svg);      --bg-size:84px }
+html[data-bg="arches"]   { --bg-tile:url(../img/bg/arches.svg);   --bg-size:72px }
+html[data-bg="lattice"]  { --bg-tile:url(../img/bg/lattice.svg);  --bg-size:48px }
+html[data-bg="rosette"]  { --bg-tile:url(../img/bg/rosette.svg);  --bg-size:96px }
+html[data-bg="stars"]    { --bg-tile:url(../img/bg/stars.svg);    --bg-size:64px }
+html[data-bg="arabesque"]{ --bg-tile:url(../img/bg/arabesque.svg);--bg-size:120px }
+html[data-bg="band"]     { --bg-tile:url(../img/bg/band.svg);     --bg-size:64px }
+html[data-bg="paper"]    { --bg-tile:url(../img/bg/paper.svg);    --bg-size:60px }
+html[data-bg="mihrab"]   { --bg-tile:url(../img/bg/mihrab.svg);   --bg-size:140px }
+html[data-bg="diamond"]  { --bg-tile:url(../img/bg/diamond.svg);  --bg-size:40px }
+
+html[data-bg] .sheet,
+html[data-bg] #home .home-wrap,
+html[data-bg] .home-wrap,
+html[data-bg] .tabbar {
+  background-image: var(--bg-tile);
+  background-size: var(--bg-size);
+  background-repeat: repeat;
+  background-position: center top;
+}
+html[data-theme="dark"][data-bg] .sheet,
+html[data-theme="dark"][data-bg] .home-wrap,
+html[data-theme="dark"][data-bg] .tabbar { background-blend-mode: soft-light; }
+
+/* شبكة المعاينة في الإعدادات */
+.bg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:2px 2px 12px}
+.bg-sw{position:relative;aspect-ratio:1/1;border-radius:11px;border:2px solid rgba(138,106,47,.18);
+  background-color:#fdf7e9;background-repeat:repeat;background-position:center;overflow:hidden;padding:0}
+.bg-sw.none{background-image:none}
+.bg-sw.none::after{content:'';position:absolute;inset:6px;border-top:1.6px solid rgba(138,106,47,.5);transform:rotate(-34deg);transform-origin:center}
+.bg-sw.on{border-color:#8a6a2f;box-shadow:0 0 0 2px rgba(138,106,47,.18)}
+.bg-sw b{position:absolute;inset:auto 0 0 0;font-size:8.5px;font-weight:700;color:#6d4f1c;background:rgba(253,247,233,.82);
+  padding:1px 0;font-family:'Plex Ar',sans-serif;word-spacing:normal}
+html[data-theme="dark"] .bg-sw{background-color:#2a2419;border-color:rgba(212,190,140,.25)}
+html[data-theme="dark"] .bg-sw b{background:rgba(42,36,25,.85);color:#d9c79a}
