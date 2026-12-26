@@ -155,3 +155,28 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html[data-mushaf="on"] .tabbar { border-top-color: rgba(138,106,47,.22) !important; }
   html[data-mushaf="on"] .progress { background-color: var(--paper); position: relative; z-index: 4; }
 }
+
+/* ===== سطور خطوط المصحف (QCF): كل سطر بعرض الصفحة، والمسافات متوزعة بالتساوي ===== */
+.mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif; }
+.mushaf-inner.qcf .ln.qcf { white-space: nowrap; text-align: right; }
+.mushaf-inner.qcf-flex .ln.qcf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  white-space: nowrap;
+}
+.mushaf-inner.qcf-flex .ln.qcf > * { flex: 0 0 auto; }
+.mushaf-inner.qcf .ln.qcf .wd { white-space: nowrap; margin-inline: 0.04em; }
+.mushaf-inner.qcf .qcf-anum {
+  width: auto; height: auto; border: none; background: none; margin: 0;
+  font-family: inherit; font-size: inherit; color: inherit;
+  display: inline-block; vertical-align: baseline; line-height: inherit;
+}
+
+/* شاشة المصحف: شريط المعلومات مكرر (نفس الجزء/الصفحة/السورة موجودين في ترويسة الصفحة) */
+@media (max-width: 520px) and (orientation: portrait) {
+  html[data-mushaf="on"] .subbar { display: none !important; }
+  /* خط المصحف رفيع شوية عن المطبوع — نسمّكه لمسة */
+  html[data-qcf="1"] .mushaf-inner.qcf .ln.qcf { -webkit-text-stroke: 0.42px currentColor; }
+}
