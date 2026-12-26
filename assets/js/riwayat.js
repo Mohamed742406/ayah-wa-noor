@@ -6,7 +6,17 @@ window.RW = {
   list: [
     { id: 'hafs', name: 'حفص عن عاصم', short: 'حفص', font: 'Hafs', file: null, note: 'المصحف الافتراضي · تلاوة آية آية', audio: [] },
     { id: 'warsh', name: 'ورش عن نافع', short: 'ورش', font: 'Warsh', file: 'data/riwayat/warsh.json',
-      note: 'رواية أهل المغرب · تلاوة السورة كاملة', audio: [
+      note: 'رواية أهل المغرب · تلاوة آية آية والسورة كاملة',
+      ayahAudio: [
+        { name: 'محمود خليل الحصري', id: 261 },
+        { name: 'عبد الباسط عبد الصمد', id: 262 },
+        { name: 'ياسين الجزائري', id: 263 },
+        { name: 'عبد الكريم الدغوش', id: 264 },
+        { name: 'العيون الكوشي', id: 265 },
+        { name: 'رشيد بلعالية', id: 266 },
+        { name: 'محمد عبدالكريم', id: 267 }
+      ],
+      audio: [
         { name: 'محمود خليل الحصري', server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r3/' },
         { name: 'إبراهيم الدوسري', server: 'https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/' },
         { name: 'ياسين الجزائري', server: 'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/' },
@@ -22,7 +32,12 @@ window.RW = {
         { name: 'محمد أبو سنينة', server: 'https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/' }
       ] },
     { id: 'shouba', name: 'شعبة عن عاصم', short: 'شعبة', font: 'Shouba', file: 'data/riwayat/shouba.json',
-      note: 'رواية شعبة عن عاصم · تلاوة السورة كاملة', audio: [
+      note: 'رواية شعبة عن عاصم · تلاوة آية آية والسورة كاملة',
+      ayahAudio: [
+        { name: 'عبدالرشيد صوفي', id: 275 },
+        { name: 'عبد الحكيم عبد اللطيف الأزهري', id: 276 }
+      ],
+      audio: [
         { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r2/' },
         { name: 'علي الحذيفي', server: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/' },
         { name: 'صابر عبدالحكم', server: 'https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/' }
@@ -40,7 +55,11 @@ window.RW = {
         { name: 'عبدالرشيد صوفي', server: 'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r2/' }
       ] },
     { id: 'bazzi', name: 'البزي عن ابن كثير', short: 'البزي', font: 'Bazzi', file: 'data/riwayat/bazzi.json',
-      note: 'رواية البزي عن ابن كثير · تلاوة السورة كاملة', audio: [
+      note: 'رواية البزي عن ابن كثير · تلاوة آية آية والسورة كاملة',
+      ayahAudio: [
+        { name: 'محمد عبدالحكيم سعيد العبدالله', id: 268 }
+      ],
+      audio: [
         { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r4/' },
         { name: 'عكاشة كميني', server: 'https://cdn.mp3quran.net/audio/okasha-kameny/r2/' }
       ] },
@@ -49,7 +68,24 @@ window.RW = {
         { name: 'أحمد ديبان', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r3/' }
       ] }
   ],
-  get(id) { return window.RW.list.find(r => r.id === id) || window.RW.list[0]; }
+  get(id) { return window.RW.list.find(r => r.id === id) || window.RW.list[0]; },
+  /* التلاوة آية آية لكل رواية (ملفات quranpedia) — بترقيم آيات نفس الرواية */
+  ayahAudioOf(id) {
+    const R = window.RW.get(id);
+    return (R && R.ayahAudio && R.ayahAudio.length) ? R.ayahAudio : null;
+  },
+  ayahUrl(recId, s, a) {
+    const p = n => String(n).padStart(3, '0');
+    return 'https://files.quranpedia.net/recitations/' + recId + '/' + p(s) + p(a) + '.mp3';
+  },
+  ayahRec(id) {
+    const list = window.RW.ayahAudioOf(id);
+    if (!list) return null;
+    let pick = 0;
+    try { pick = parseInt(localStorage.getItem('ay.ayahRec.' + id) || '0', 10) || 0; } catch (e) {}
+    if (pick < 0 || pick >= list.length) pick = 0;
+    return { list, i: pick, rec: list[pick] };
+  }
 };
 
 window.RWP = {
@@ -177,6 +213,7 @@ window.RWP = {
     AY.state.rw = id;
     AY.write(AY.LS.rw, id);
     document.documentElement.dataset.rw = id;
+    document.documentElement.dataset.ayah = (window.RW.ayahAudioOf && window.RW.ayahAudioOf(id)) ? '1' : '0';
     const chip = document.getElementById('rwName');
     if (chip) chip.textContent = window.RW.get(id).short;
     AY.state.cache.clear();
@@ -228,16 +265,24 @@ window.RWP = {
     const s = this.curSurah();
     const su = AY.state.meta.surahs[s - 1];
     const sname = su ? su.short : '';
-    return `<h4>القراءة: ${R.name}</h4>
+    const aa = R.ayahAudio && R.ayahAudio.length ? R.ayahAudio : null;
+    const pick = aa ? (window.RW.ayahRec(AY.state.rw) || { i: 0 }) : null;
+    const ayahBlock = aa ? `<div class="rw-card rw-ayahcard">
+        <div class="rw-ttl">الآية المختارة · تلاوة آية آية</div>
+        <div class="reciters">${aa.map((a, i) => `<button class="rec${i === pick.i ? ' on' : ''}" type="button" data-rwayah="${i}">${AY.esc(a.name)}</button>`).join('')}</div>
+        <button class="rw-play" id="rwAyahPlay" type="button">اسمع الآية</button>
+        <p class="rw-msg">آية آية برواية ${R.name}، بترقيم آيات الرواية نفسها.</p>
+      </div>` : '';
+    return `<h4>القراءة: ${R.name}</h4>` + ayahBlock + `
       <div class="rw-card">
         <div class="rw-ttl">سورة ${sname} كاملة</div>
         <div class="reciters">${R.audio.map((a, i) => `<button class="rec${i === this.rec ? ' on' : ''}" type="button" data-rwaudio="${i}">${AY.esc(a.name)}</button>`).join('')}</div>
         <button class="rw-play" id="rwPlay" type="button">${this.playing ? 'إيقاف' : 'اسمع السورة'}</button>
         <div class="rw-bar"><i id="rwFill"></i></div>
         <div class="rw-time" id="rwTime">0:00</div>
-        <p class="rw-msg">تلاوة السورة كاملة برواية ${R.name}. سماع آية آية والتفسير ومعاني الكلمات على رواية حفص.</p>
+        <p class="rw-msg">تلاوة السورة كاملة برواية ${R.name}.${aa ? '' : ' سماع آية آية متاح على حفص وورش وشعبة والبزي.'}</p>
       </div>
-      <div class="src-line">النص: مجمع الملك فهد · التلاوة: mp3quran.net</div>`;
+      <div class="src-line">النص: مجمع الملك فهد · التلاوة: mp3quran.net${aa ? ' · آية آية: quranpedia.net' : ''}</div>`;
   },
   wire() {
     if (this._wired) return;
@@ -247,6 +292,19 @@ window.RWP = {
     if (!body) return;
     body.addEventListener('click', e => {
       if (e.target.closest('#rwPlay')) { this.toggle(); return; }
+      const ya = e.target.closest('[data-rwayah]');
+      if (ya) {
+        const i = parseInt(ya.dataset.rwayah, 10) || 0;
+        try { localStorage.setItem('ay.ayahRec.' + AY.state.rw, String(i)); } catch (err) {}
+        AY.renderBody();
+        return;
+      }
+      if (e.target.closest('#rwAyahPlay')) {
+        const k = AY.state.verse || '';
+        const parts = k.split(':').map(Number);
+        if (parts[0] && window.AYHub && window.AYHub.playAyah) window.AYHub.playAyah(parts[0], parts[1] || 1);
+        return;
+      }
       const b = e.target.closest('[data-rwaudio]');
       if (!b) return;
       this.rec = parseInt(b.dataset.rwaudio, 10) || 0;

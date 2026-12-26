@@ -455,7 +455,10 @@
   /* فتح شاشة القارئ من لوحة الآية */
   document.addEventListener('click', e => {
     const b = e.target.closest('#ayahActions .act[data-act="listen"]');
-    if (b) { A.closeSheet(); openReader(); }
+    if (!b) return;
+    const rw = (window.AY && window.AY.state) ? window.AY.state.rw : 'hafs';
+    if (rw && rw !== 'hafs' && window.RW && window.RW.ayahAudioOf && window.RW.ayahAudioOf(rw)) return;
+    A.closeSheet(); openReader();
   });
 
   /* تكرار سريع + إيقاف يرجّع لأول الآية */

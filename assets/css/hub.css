@@ -31,7 +31,7 @@
              linear-gradient(#c9a25e,#c9a25e) right center/44px 1px no-repeat}
 .home-hero h1{margin:0;font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.01em;color:#2f2410}
 .home-hero h1 em{font-style:normal;color:#a97f36}
-.home-hero p{margin:8px auto 0;max-width:34ch;font-size:12.5px;line-height:1.75;color:#7a6440}
+.home-hero p{margin:8px auto 0;max-width:340px;font-size:12.5px;line-height:1.7;color:#7a6440;text-wrap:balance}
 
 /* ---- كارت التابع ---- */
 .home-cont{display:block;width:100%;text-align:right;cursor:pointer;
@@ -128,6 +128,8 @@
   color:#3b2c10;box-shadow:0 14px 30px -16px rgba(80,55,15,.45);font-family:'Plex Ar',sans-serif}
 .pageplay[hidden]{display:none}
 body.pageplaying .playerbar,body.pageplaying .autobar,body.pageplaying .recbar{display:none}
+/* شريط التلاوة ثابت تحت: نوسّع اللوحة عشان ما يغطّيش آخر المحتوى */
+body.pageplaying .ayah-body{padding-bottom:96px}
 .pageplay .nm{flex:1;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a5f2a}
 .pageplay .nm b{display:block;font-size:12px;font-weight:700;color:#3b2c10}
 .pageplay button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(138,106,47,.3);background:#fffdf6;
@@ -161,7 +163,7 @@ html[data-theme="dark"] .hub-note{background:#241e14;border-color:rgba(201,162,9
 @media (min-width:820px){
   .home-wrap{padding-top:34px}
   .home-hero h1{font-size:44px}
-  .home-hero p{font-size:14px}
+  .home-hero p{font-size:14px;max-width:38ch}
   .home-grid{grid-template-columns:repeat(3,1fr)}
   .home-quick{grid-template-columns:1fr 1fr 1fr}
   .home-cols{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
@@ -293,3 +295,27 @@ html[data-theme="dark"] .wordcard .wc-ref{color:#a89373}
 .home-hero .hero-motto span{font-size:12.5px;color:#8a6a2f;letter-spacing:.2px;word-spacing:normal}
 html[data-theme="dark"] .home-brand .motto{color:#a89373}
 html[data-theme="dark"] .home-hero .hero-motto span{color:#d9b877}
+
+/* قصص القرآن */
+.st-kind{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12.5px;color:#8a6a2f;font-weight:600;font-family:'Plex Ar',system-ui,sans-serif}
+.st-kind span{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:rgba(138,106,47,.12);font-size:10.5px}
+.st-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.st-grid{grid-template-columns:1fr 1fr}}
+.st-card{display:block;width:100%;text-align:right;padding:11px 12px;border-radius:14px;border:1px solid rgba(138,106,47,.2);
+  background:#fffdf6;cursor:pointer;font:inherit}
+.st-card b{display:block;font-size:14px;color:#2f2411}
+.st-card span{display:block;font-size:11.5px;line-height:1.7;color:#7a6136;margin-top:3px}
+.st-card i{display:inline-block;margin-top:6px;font-size:10.5px;color:#8a6a2f;font-style:normal;font-family:'Plex Ar',system-ui,sans-serif}
+.st-sec{margin:14px 0}
+.st-ref{font-size:11.5px;color:#8a6a2f;font-family:'Plex Ar',system-ui,sans-serif;margin-bottom:6px}
+.st-ayah{display:flex;gap:8px;width:100%;text-align:right;background:#fffdf6;border:1px solid rgba(138,106,47,.16);
+  border-radius:12px;padding:9px 10px;margin-bottom:6px;cursor:pointer;font:inherit}
+.st-an{flex:none;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+  background:rgba(138,106,47,.12);color:#6d4f1c;font-size:10.5px;font-family:'Plex Ar',system-ui,sans-serif}
+.st-at{font-family:'Hafs','Amiri Quran',serif;font-size:16px;line-height:2;color:#2f2411;word-spacing:normal}
+.st-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 11px;border-radius:999px;
+  border:1px solid rgba(138,106,47,.3);background:#f7edd6;color:#6d4f1c;font:inherit;font-size:12px;cursor:pointer}
+html[data-theme="dark"] .st-card,html[data-theme="dark"] .st-ayah{background:#241e14;border-color:rgba(201,162,94,.28)}
+html[data-theme="dark"] .st-card b,html[data-theme="dark"] .st-at{color:#e8dcc4}
+html[data-theme="dark"] .st-chip{background:#2b2317;border-color:rgba(201,162,94,.3);color:#e0c68f}

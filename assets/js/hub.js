@@ -29,6 +29,7 @@
     lex: '<path d="M5 6h7M8.5 6v9M14 11h5M16.5 11v4"/><path d="M4 20h16"/>',
     similar: '<path d="M8 7h8M8 12h5M8 17h8"/><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5z"/>',
     explore: '<circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    stories: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H11v16H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M15 4h4a1 1 0 0 1 1 1v13.5a1.5 1.5 0 0 1-1.5 1.5H15z"/><path d="M8 8h.5M8 11h.5"/>',
     tajweed: '<path d="M6 4v16M6 5h9a3 3 0 0 1 0 6H6"/><circle cx="17" cy="17" r="2.5"/>',
     sabha: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="4.5" r="1.4"/><circle cx="19.5" cy="12" r="1.4"/><circle cx="12" cy="19.5" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/>',
     pray: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
@@ -108,7 +109,7 @@
               <i class="orn"></i>
               <h1>اقرأ <em>آية</em> تنوّر</h1>
               <div class="hero-motto"><i></i><span>خير الناس أنفعهم للناس</span><i></i></div>
-              <p>مصحف المدينة كاملًا بخط مجمع الملك فهد، وتلاوة الحصري، وتفسير ميسّر ومعاني الكلمات في مكان واحد.</p>
+              <p>مصحف المدينة كاملًا بخط مجمع الملك فهد، بتلاوات متعددة وروايات، وتفسير ومعاني كلمات في مكان واحد.</p>
             </div>
             <div id="homeCont"></div>
             <div class="home-khatma only-phone" id="homeKhatma"></div>
@@ -119,7 +120,7 @@
             <div class="home-sec-title">آية اليوم</div>
             <div class="home-day" id="homeDay"></div>
             <div class="home-khatma only-pc" id="homeKhatmaPc"></div>
-            <div class="home-jump only-pc">
+            <div class="home-jump">
               <div class="home-sec-title">فهرس السور</div>
               <input class="home-jump-q" id="homeJumpQ" type="search" placeholder="اكتب اسم سورة أو رقمها" />
               <div class="home-jump-list" id="homeJumpList"></div>
@@ -178,6 +179,7 @@
         ['mushaf', IC.mushaf, 'المصحف', '604 صفحة، شكلان للصفحة', ''],
         ['tafsir', IC.tafsir, 'التفسير', 'التفسير الميسّر لكل آية', ''],
         ['hifz', IC.hifz, 'الحفظ', 'ورد وتكرار واختبار وتسميع', ''],
+        ['stories', IC.stories, 'قصص القرآن', 'قصص الأنبياء والأمم بآياتها', 'جديد'],
         ['lex', IC.lex, 'معجم القرآن', 'معاني الكلمات وأصولها', 'جديد'],
         ['similar', IC.similar, 'المتشابهات', 'ألفاظ تكررت ومواضعها', 'جديد'],
         ['explore', IC.explore, 'الاستكشاف', 'شخصيات وأماكن وأقوام', 'جديد'],
@@ -248,7 +250,26 @@
   /* ---------------- استماع ---------------- */
   const recDir = () => (window.REC ? window.REC.dirOf(AY.read(AY.LS.reciter, 'husary')) : 'Husary_128kbps');
   const pad3 = n => String(n).padStart(3, '0');
-  const ayahUrl = (s, a) => `https://everyayah.com/data/${recDir()}/${pad3(s)}${pad3(a)}.mp3`;
+  const ayahUrl = (s, a) => {
+    const rw = AY.state.rw;
+    if (rw && rw !== 'hafs' && window.RW) {
+      const pick = window.RW.ayahRec(rw);
+      if (pick) return window.RW.ayahUrl(pick.rec.id, s, a);
+    }
+    return `https://everyayah.com/data/${recDir()}/${pad3(s)}${pad3(a)}.mp3`;
+  };
+  /* وصف التلاوة في شريط التشغيل */
+  const recLabel = () => {
+    const rw = AY.state.rw;
+    if (rw && rw !== 'hafs' && window.RW) {
+      const pick = window.RW.ayahRec(rw);
+      if (pick) return pick.rec.name + ' · ' + window.RW.get(rw).short;
+      return 'تلاوة السورة · ' + window.RW.get(rw).short;
+    }
+    const id = AY.read(AY.LS.reciter, 'husary');
+    const r = (window.RECITERS || []).filter(x => x.id === id)[0];
+    return 'تلاوة ' + (r ? r.name : 'الحصري');
+  };
   const PL = { audio: null, list: [], i: 0, on: false };
   function ensureAudio() {
     if (!PL.audio) {
@@ -260,7 +281,10 @@
     return PL.audio;
   }
   function playAyah(s, a) {
-    if (AY.state.rw && AY.state.rw !== 'hafs') { barShow('التلاوة آية آية على رواية حفص'); setTimeout(stopPlay, 2200); return; }
+    if (AY.state.rw && AY.state.rw !== 'hafs' && !(window.RW && window.RW.ayahAudioOf(AY.state.rw))) {
+      barShow('آية آية متاحة على حفص وورش وشعبة والبزي. الرواية دي السورة كاملة');
+      setTimeout(stopPlay, 2600); return;
+    }
     const au = ensureAudio();
     PL.list = [[s, a]]; PL.i = 0; PL.on = true; PL.round = 1;
     au.src = ayahUrl(s, a); au.play().catch(() => {});
@@ -297,7 +321,7 @@
     const cb = barEl.querySelector('#ppCont');
     if (cb) cb.classList.toggle('on', !!PL.cont);
     if (sub) {
-      const rounds = PL.rep === 0 ? 'تكرار مستمر' : (PL.rep > 1 ? `مرة ${PL.round} من ${PL.rep}` : 'تلاوة الحصري');
+      const rounds = PL.rep === 0 ? 'تكرار مستمر' : (PL.rep > 1 ? `مرة ${PL.round} من ${PL.rep}` : recLabel());
       sub.textContent = rounds;
     }
   }
@@ -340,7 +364,10 @@
     playNext();
   }
   function listenPage() {
-    if (AY.state.rw && AY.state.rw !== 'hafs') { barShow('التلاوة آية آية على رواية حفص'); setTimeout(stopPlay, 2200); return; }
+    if (AY.state.rw && AY.state.rw !== 'hafs' && !(window.RW && window.RW.ayahAudioOf(AY.state.rw))) {
+      barShow('آية آية متاحة على حفص وورش وشعبة والبزي. الرواية دي السورة كاملة');
+      setTimeout(stopPlay, 2600); return;
+    }
     if (!buildList().length) return;
     PL.i = 0; PL.on = true; PL.round = 1;
     playNext();
@@ -354,12 +381,13 @@
   }
   let barEl = null;
   function barShow(text) {
+    if (barEl) { const sb = barEl.querySelector('#ppSub'); if (sb) sb.textContent = recLabel(); }
     if (!barEl) {
       barEl = document.createElement('div');
       barEl.className = 'pageplay';
       barEl.id = 'pagePlay';
       barEl.innerHTML = `<button type="button" data-p="stop" aria-label="إيقاف">${svg('<rect x="7" y="7" width="10" height="10" rx="1.5"/>')}</button>
-        <div class="nm"><b>${esc(text)}</b><span id="ppSub">تلاوة الحصري</span></div>
+        <div class="nm"><b>${esc(text)}</b><span id="ppSub">${esc(recLabel())}</span></div>
         <button type="button" class="pp-t" id="ppRep" data-p="rep" aria-label="تكرار">${repLabel()}</button>
         <button type="button" class="pp-t" id="ppGap" data-p="gap" aria-label="فاصل بين الآيات">فاصل</button>
         <button type="button" class="pp-t" id="ppCont" data-p="cont" aria-label="سماع متصل بين الصفحات">متصل</button>
@@ -406,6 +434,12 @@
     hubBody = $('#hubBody', hubSheet);
     enObserve(hubSheet);
     $('#hubClose', hubSheet).addEventListener('click', closeHub);
+    hubBody.addEventListener('click', e => {
+      const c = e.target.closest('[data-story]');
+      if (c) { renderStory(c.dataset.story); return; }
+      const ay = e.target.closest('[data-story-ayah]');
+      if (ay) { const [s, a] = ay.dataset.storyAyah.split(':').map(Number); goAyah(s, a); }
+    });
     return hubSheet;
   }
   function openHub(title) {
@@ -417,6 +451,7 @@
   function closeHub() { if (hubSheet) AY.closeSheet(); }
 
   const FEATURES = {
+    stories: { title: 'قصص القرآن', render: renderStories },
     lex: { title: 'معجم القرآن', render: renderLex },
     similar: { title: 'المتشابهات', render: renderSimilar },
     explore: { title: 'الاستكشاف', render: renderExplore },
@@ -436,6 +471,72 @@
     openHub(f.title);
     f.render();
   }
+
+  /* ---- قصص القرآن ---- */
+  let ST = null, AYMAP = null;
+  async function stData() { if (!ST) ST = await jget('data/stories.json'); return ST; }
+  async function ayData() {
+    if (AYMAP) return AYMAP;
+    const arr = await jget('data/ayat.json');
+    AYMAP = new Map();
+    arr.forEach(([s, a, p, t]) => AYMAP.set(s + ':' + a, { s, a, p, t }));
+    return AYMAP;
+  }
+  let STVERSE = null;
+  async function verseStory(k) {
+    const list = await stData();
+    if (!STVERSE) {
+      STVERSE = new Map();
+      list.forEach(st => st.r.forEach(([s, f, t]) => {
+        for (let a = f; a <= t; a++) { const kk = s + ':' + a; if (!STVERSE.has(kk)) STVERSE.set(kk, st.id); }
+      }));
+    }
+    return STVERSE.get(k) || null;
+  }
+  async function renderStories() {
+    openHub('قصص القرآن');
+    hubBody.innerHTML = '<div class="hub-empty">جارٍ التحميل…</div>';
+    const list = await stData();
+    const kinds = [];
+    list.forEach(st => { if (kinds.indexOf(st.k) < 0) kinds.push(st.k); });
+    hubBody.innerHTML = '<div class="hub-note">قصص الأنبياء والأمم كما وردت في القرآن. افتح القصة تقرا آياتها، ومن أي آية تدخل للمصحف على صفحتها.</div>' +
+      kinds.map(k => {
+        const items = list.filter(st => st.k === k);
+        return `<div class="st-kind">${esc(k)}<span>${items.length}</span></div><div class="st-grid">` +
+          items.map(st => {
+            const n = st.r.reduce((x, r) => x + (r[2] - r[1] + 1), 0);
+            return `<button class="st-card" type="button" data-story="${st.id}">
+              <b>${esc(st.t)}</b><span>${esc(st.d)}</span><i>${n} آية</i></button>`;
+          }).join('') + '</div>';
+      }).join('');
+  }
+  async function renderStory(id) {
+    const list = await stData();
+    const st = list.find(x => x.id === id);
+    if (!st) return;
+    const A = await ayData();
+    openHub(st.t);
+    let html = `<div class="hub-note">${esc(st.d)}</div>`;
+    st.r.forEach(r => {
+      const s = r[0], f = r[1], t = r[2];
+      html += `<div class="st-sec"><div class="st-ref">سورة ${esc(surahName(s))} · من ${f} إلى ${t}</div>`;
+      for (let a = f; a <= t; a++) {
+        const ay = A.get(s + ':' + a);
+        if (!ay) continue;
+        html += `<button class="st-ayah" type="button" data-story-ayah="${s}:${a}" data-page="${ay.p}">
+          <span class="st-an">${a}</span><span class="st-at">${esc(ay.t)}</span></button>`;
+      }
+      html += '</div>';
+    });
+    hubBody.innerHTML = html;
+  }
+  async function storyOfVerse(k) {
+    const id = await verseStory(k);
+    if (!id) return null;
+    const list = await stData();
+    return list.find(x => x.id === id) || null;
+  }
+  window.AYStories = { open: (id) => renderStory(id), list: renderStories, of: storyOfVerse };
 
   /* ---- المعجم ---- */
   async function renderLex(q) {
@@ -908,7 +1009,7 @@
     syncAyahJump(null);
   }
 
-  window.AYHub = { showHome, hideHome, openFeature, goAyah, listenPage, stopPlay, openNoteEditor, syncAyahJump, _pl: PL };
+  window.AYHub = { showHome, hideHome, openFeature, goAyah, listenPage, playAyah, stopPlay, openNoteEditor, syncAyahJump, _pl: PL };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 0);
 })();

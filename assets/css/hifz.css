@@ -44,3 +44,16 @@
 .hz-gap{display:inline-block;min-width:54px;border-bottom:2px solid #8a6a2f;color:#8a6a2f;text-align:center;font-family:'Hafs',serif}
 .hz-gap.filled{border-bottom-color:#4f7a3f;color:#2f2411}
 .hz-hint{font-size:11px;color:#8a6a2f;line-height:1.7;padding:0 4px 8px;font-family:'Plex Ar',sans-serif}
+
+/* مواعيد المراجعة: شارة العدد + قايمة المستحق النهاردة */
+.hz-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-inline-start:5px;
+  padding:0 4px;border-radius:999px;background:#8a6a2f;color:#fdf7e9;font-size:10.5px;font-family:'Plex Ar',sans-serif;font-weight:600}
+.hz-badge[hidden]{display:none}
+.hz-due-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.hz-due-row{display:flex;align-items:center;gap:6px;background:#fffdf6;border:1px solid rgba(138,106,47,.18);border-radius:12px;padding:8px 9px}
+.hz-due-main{flex:1;min-width:0;text-align:right;background:none;border:none;font:inherit;cursor:pointer}
+.hz-due-main b{display:block;font-size:13px;color:#2f2411}
+.hz-due-main span{display:block;font-size:11px;color:#8a6a2f;font-family:'Plex Ar',system-ui,sans-serif;margin-top:2px}
+.hz-due-b{width:32px;height:32px;border-radius:50%;border:1px solid rgba(138,106,47,.3);background:#fbf4e4;color:#5f4a20;
+  font-size:14px;line-height:1;cursor:pointer;flex:none}
+.hz-due-b.ok{background:#8a6a2f;border-color:#8a6a2f;color:#fdf7e9}

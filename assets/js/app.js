@@ -52,6 +52,7 @@ async function init() {
   const hRw = parseHash().rw;
   state.rw = (window.RW && window.RW.get(hRw || read(LS.rw, 'hafs')).id) || 'hafs';
   document.documentElement.dataset.rw = state.rw;
+  document.documentElement.dataset.ayah = (window.RW && window.RW.ayahAudioOf && window.RW.ayahAudioOf(state.rw)) ? '1' : '0';
   state.clean = read(LS.clean, '0') === '1';
   document.documentElement.dataset.clean = state.clean ? 'on' : 'off';
   const rwChip = document.getElementById('rwName');
@@ -413,6 +414,18 @@ function openAyah(key, action, retried) {
   const s = state.meta.surahs[surahOf(key) - 1];
   $('#ayahRef').textContent = `${s ? s.short : ''} · الآية ${ayahOf(key)}`;
   $('#ayahText').innerHTML = `${esc(text)} ${anumHTML(key, ' style="vertical-align:middle"')}`;
+  const stBox = document.getElementById('ayahStory');
+  if (stBox) {
+    stBox.innerHTML = '';
+    if (window.AYStories && window.AYStories.of) {
+      window.AYStories.of(key).then(st => {
+        if (!stBox.isConnected || state.verse !== key) return;
+        if (!st) { stBox.innerHTML = ''; return; }
+        stBox.innerHTML = `<button class="st-chip" type="button">قصة: ${esc(st.t)}</button>`;
+        stBox.querySelector('button').addEventListener('click', () => { closeSheet(); window.AYStories.open(st.id); });
+      }).catch(() => {});
+    }
+  }
   setAction(action || 'tafsir');
   syncActions();
   openSheet('ayahSheet');
@@ -530,6 +543,7 @@ function renderBody() {
     const mem = read(LS.mem, {}), has = !!mem[key];
     if (has) delete mem[key]; else mem[key] = Date.now();
     write(LS.mem, mem); syncActions();
+    if (window.AYHifz) { if (has) window.AYHifz.del(key); else window.AYHifz.add(key); }
     body.innerHTML = has
       ? '<div class="empty">أُزيلت الآية من ورد الحفظ.</div>'
       : `<div class="empty">أُضيفت الآية إلى ورد الحفظ.<br>عندك الآن ${Object.keys(mem).length} آية محفوظة.</div>`;
@@ -769,7 +783,16 @@ function bindUI() {
   $('#ayahActions').addEventListener('click', e => {
     const b = e.target.closest('.act'); if (!b) return;
     const a = b.dataset.act;
-    if (a === 'listen') { setAction('listen'); playAyah(); return; }
+    if (a === 'listen') {
+      setAction('listen');
+      const rw = state.rw;
+      if (rw !== 'hafs' && window.RW && window.RW.ayahAudioOf && window.RW.ayahAudioOf(rw)) {
+        const pr = (state.verse || '').split(':').map(Number);
+        if (window.AYHub && window.AYHub.playAyah && pr[0]) window.AYHub.playAyah(pr[0], pr[1] || 1);
+        return;
+      }
+      playAyah(); return;
+    }
     if (a === 'copy') { copyVerse(); return; }
     setAction(a);
   });

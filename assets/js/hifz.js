@@ -12,7 +12,7 @@
   const save = () => write(KEY, H);
   const DAY = 86400000;
   const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
-  const IVL = [1, 2, 4, 8, 16, 32];
+  const IVL = [1, 3, 7, 14, 30, 30];
 
   let AY = null;
   async function ayat() {
@@ -78,6 +78,7 @@
     const b = $('#hzBody');
     if (!b) return;
     if (view === 'ward') b.innerHTML = viewWard();
+    else if (view === 'due') b.innerHTML = viewDue();
     else if (view === 'repeat') b.innerHTML = viewRepeat();
     else if (view === 'join') b.innerHTML = viewJoin();
     else if (view === 'blank') b.innerHTML = viewBlank();
@@ -219,6 +220,7 @@
   async function open() {
     await ayat();
     if (!state.meta) return;
+    paintBadge();
     render();
     A.openSheet('hifzSheet');
   }
@@ -298,12 +300,93 @@
     }
   }
 
+  /* ---------- مواعيد المراجعة (مستحق النهاردة) ---------- */
+  let revDue = false;
+  const allDue = () => {
+    const d = dayNum();
+    return Object.keys(H.items).filter(k => H.items[k] && H.items[k].d <= d)
+      .sort((a, b) => H.items[a].d - H.items[b].d);
+  };
+  const allSoon = (days) => {
+    const d = dayNum();
+    return Object.keys(H.items).filter(k => H.items[k] && H.items[k].d > d && H.items[k].d <= d + days);
+  };
+  function addKey(k) {
+    if (!H.items[k]) { H.items[k] = { r: 0, d: dayNum() + 1, l: dayNum() }; save(); }
+    paintBadge();
+  }
+  function delKey(k) { if (H.items[k]) { delete H.items[k]; save(); paintBadge(); } }
+  function paintBadge() {
+    const el = document.getElementById('hzDueBadge');
+    if (!el) return;
+    const n = allDue().length;
+    el.textContent = n ? String(n) : '';
+    el.hidden = !n;
+  }
+  function fmtDay(d) {
+    const diff = d - dayNum();
+    if (diff <= 0) return 'مستحق النهاردة';
+    if (diff === 1) return 'بكرة';
+    return 'بعد ' + diff + ' يوم';
+  }
+  function viewDue() {
+    if (revDue && rev && rev.list.length) {
+      const k = rev.list[rev.i];
+      const s = +k.split(':')[0], a = +k.split(':')[1];
+      const it = itemOf(k);
+      return `<div class="hz-card">
+        <div class="hz-ref">${esc(sname(s))} · الآية ${toAr(a)}</div>
+        <div class="hz-ayah">${esc(atxt(k))}</div>
+        <div class="hz-row">
+          <button class="hz-btn" data-act="play" data-k="${k}" type="button">تلاوة</button>
+          <button class="hz-btn" data-act="hideword" data-k="${k}" type="button">كلمة كلمة</button>
+        </div>
+        <div class="hz-prog"><i style="width:${Math.round((rev.i + 1) / rev.list.length * 100)}%"></i></div>
+        <div class="hz-meta">${toAr(rev.i + 1)} من ${toAr(rev.list.length)} · مراجعة ${it ? toAr(Math.min((it.r || 0) + 1, 5)) : '1'} من 5</div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="gooddue" type="button">حفظتها</button>
+          <button class="hz-again" data-act="againdue" type="button">أعيدها</button>
+        </div>
+        <button class="hz-link" data-act="openmushaf" data-k="${k}" type="button">افتحها في المصحف</button>
+      </div>`;
+    }
+    const dueL = allDue();
+    const soon7 = allSoon(7);
+    const rows = dueL.slice(0, 40).map(k => {
+      const s = +k.split(':')[0], a = +k.split(':')[1];
+      const it = H.items[k];
+      return `<div class="hz-due-row">
+        <button class="hz-due-main" data-act="openmushaf" data-k="${k}" type="button">
+          <b>${esc(sname(s))} · ${toAr(a)}</b>
+          <span>${fmtDay(it.d)} · مراجعة ${toAr(Math.min((it.r || 0) + 1, 5))} من 5</span>
+        </button>
+        <button class="hz-due-b" data-act="play" data-k="${k}" type="button" aria-label="تلاوة">▷</button>
+        <button class="hz-due-b ok" data-act="gooddue" data-k="${k}" type="button" aria-label="حفظتها">✓</button>
+      </div>`;
+    }).join('');
+    return `<div class="hz-card">
+        <div class="hz-h">مواعيد المراجعة</div>
+        <div class="hz-bars">
+          <div class="hz-bar"><span class="r"></span><b>${toAr(dueL.length)}</b><i>مستحق النهاردة</i></div>
+          <div class="hz-bar"><span class="n"></span><b>${toAr(soon7.length)}</b><i>خلال 7 أيام</i></div>
+          <div class="hz-bar"><span class="o"></span><b>${toAr(Object.keys(H.items).length)}</b><i>إجمالي المحفوظ</i></div>
+        </div>
+        <div class="hz-row">
+          <button class="hz-ok" data-act="startdue" type="button"${dueL.length ? '' : ' disabled'}>ابدأ مراجعة المستحق</button>
+        </div>
+        <div class="hz-meta">كل آية بتحفظها بتدخل جدول: بكرة، وبعد 3 أيام، وبعد أسبوع، وبعد 14 يوم، وبعد شهر. لو قلت «أعيدها» بترجع النهاردة تاني.</div>
+        ${rows ? `<div class="hz-due-list">${rows}</div>` : '<div class="hz-res">مفيش حاجة مستحقة النهاردة. ارجع بكرة أو احفظ آية جديدة من المصحف بزرار «احفظ».</div>'}
+      </div>`;
+  }
+
+  window.AYHifz = { add: addKey, del: delKey, due: allDue, badge: paintBadge };
+
   /* ---------- الأحداث ---------- */
   const tabs = $('#hzTabs');
   if (tabs) tabs.addEventListener('click', e => {
     const b = e.target.closest('[data-hz]'); if (!b) return;
     view = b.dataset.hz;
-    rev = null;
+    rev = null; revDue = false;
     render();
   });
   const close = $('#hifzClose');
@@ -346,6 +429,24 @@
     }
     if (act === 'good') { mark(rev.list[rev.i], true); nextRev(); return; }
     if (act === 'again') { mark(rev.list[rev.i], false); nextRev(); return; }
+    if (act === 'gooddue') {
+      if (revDue && rev && rev.list.length) { mark(rev.list[rev.i], true); nextRev(); }
+      else if (k) { mark(k, true); render(); }
+      paintBadge();
+      return;
+    }
+    if (act === 'againdue') {
+      if (revDue && rev && rev.list.length) { mark(rev.list[rev.i], false); nextRev(); }
+      else if (k) { mark(k, false); render(); }
+      paintBadge();
+      return;
+    }
+    if (act === 'startdue') {
+      await ayat();
+      const list = allDue();
+      if (!list.length) { render(); return; }
+      rev = { list, i: 0 }; revDue = true; render(); return;
+    }
     if (act === 'play') { playKey(k, 1); return; }
     if (act === 'hideword') {
       A.closeSheet();
@@ -404,7 +505,7 @@
 
   function nextRev() {
     rev.i++;
-    if (rev.i >= rev.list.length) { rev = null; render(); return; }
+    if (rev.i >= rev.list.length) { rev = null; revDue = false; paintBadge(); render(); return; }
     render();
   }
 
