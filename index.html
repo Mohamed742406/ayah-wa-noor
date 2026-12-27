@@ -29,25 +29,18 @@
   <link rel="stylesheet" href="assets/css/riwayat.css">
 <link rel="stylesheet" href="assets/css/bg.css">
 <link rel="stylesheet" href="assets/css/fit.css">
+<link rel="stylesheet" href="assets/css/features.css">
 <style id="qcfCss">
-/* سطور خطوط المصحف — مكتوبة هنا كمان عشان أي كاش قديم للـCSS ميكسّرش السطور */
 html body .mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif !important; padding: 2px 0 20px !important; }
 html body .mushaf-inner.qcf-flex .ln.qcf {
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: baseline !important;
-  width: 100% !important;
-  white-space: nowrap !important;
-  text-align: initial !important;
-  word-spacing: normal !important;
+  display: flex !important; justify-content: space-between !important; align-items: baseline !important;
+  width: 100% !important; white-space: nowrap !important; text-align: initial !important; word-spacing: normal !important;
 }
 html body .mushaf-inner.qcf-flex .ln.qcf > * { flex: 0 0 auto !important; }
 html body .mushaf-inner.qcf .ln.qcf .wd { white-space: nowrap; margin-inline: 0.04em; }
-html body .mushaf-inner.qcf .qcf-anum {
-  width: auto !important; height: auto !important; border: none !important; background: none !important;
-  margin: 0 !important; font-family: inherit !important; font-size: inherit !important;
-  color: inherit !important; display: inline-block !important; vertical-align: baseline !important; line-height: inherit !important;
-}
+html body .mushaf-inner.qcf .qcf-anum { width: auto !important; height: auto !important; border: none !important; background: none !important;
+  margin: 0 !important; font-family: inherit !important; font-size: inherit !important; color: inherit !important;
+  display: inline-block !important; vertical-align: baseline !important; line-height: inherit !important; }
 </style>
 </head>
 <body>
@@ -240,6 +233,11 @@ html body .mushaf-inner.qcf .qcf-anum {
     <span class="ps-t">شكل الصفحة</span>
     <div class="ps-opts">
       <button type="button" data-pstyle="current"><i></i><span>الشكل الحالي</span></button>
+      <button type="button" data-pstyle="madina"><i></i><span>مصحف المدينة</span></button>
+      <button type="button" data-pstyle="azhari"><i></i><span>المصحف الأزهري</span></button>
+      <button type="button" data-pstyle="tajweed"><i></i><span>مصحف التجويد</span></button>
+      <button type="button" data-pstyle="simple"><i></i><span>بسيط</span></button>
+      <button type="button" data-pstyle="night"><i></i><span>ليلي</span></button>
       <button type="button" data-pstyle="mushaf"><i></i><span>شكل المصحف</span></button>
     </div>
   </div>
@@ -628,5 +626,6 @@ html body .mushaf-inner.qcf .qcf-anum {
 <script src="assets/js/offline.js" defer></script>
 <script src="assets/js/fitpage.js" defer></script>
 <script src="assets/js/qcf.js" defer></script>
+<script src="assets/js/features.js" defer></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ const normAr = s => (s || '')
   .replace(/[\u0622\u0623\u0625\u0671\u0672\u0673]/g, '\u0627')
   .replace(/\u0649/g, '\u064A')
   .replace(/\u0629/g, '\u0647')
+  .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/\u0621/g, '')
   .replace(/\s+/g, ' ').trim();
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -46,7 +47,7 @@ async function init() {
   const h = parseHash();
   state.design = h.d ? parseInt(h.d, 10) : 5;
   if (state.design) document.documentElement.dataset.design = String(state.design);
-  state.pstyle = read(LS.pstyle, 'current') === 'mushaf' ? 'mushaf' : 'current';
+  state.pstyle = ['current','mushaf','madina','azhari','tajweed','simple','night'].includes(read(LS.pstyle,'current')) ? read(LS.pstyle,'current') : 'current';
   document.documentElement.dataset.pstyle = state.pstyle;
   state.tjOn = read(LS.tj, '0') === '1';
   document.documentElement.dataset.tj = state.tjOn ? 'on' : 'off';
@@ -66,7 +67,7 @@ async function init() {
     document.fonts.load('20px Hafs', 'بِسْمِ ٱللَّهِ').then(() => fit()).catch(() => {});
   }
   paintStyleButtons();
-  if (state.tjOn) setTajweed(true);
+  if (state.tjOn || state.pstyle === 'tajweed') setTajweed(true);
   if (window.WP) setTimeout(() => WP.load(curReciter().id), 1500);
   if (h.v) setTimeout(() => openAyah(h.v), 900);
   if (h.s === 'index') setTimeout(() => { renderIndex('surah'); openSheet('indexSheet'); }, 300);
@@ -135,6 +136,7 @@ function loadTajweedPages() {
   return TJW.loading;
 }
 function paintTajweed() {
+  if (state.rw !== 'hafs') return; /* بيانات التجويد على حفص فقط */
   const on = document.documentElement.dataset.tj === 'on';
   const wds = mushafInner.querySelectorAll('.wd');
   if (!on) {
@@ -176,7 +178,8 @@ function paintStyleButtons() {
   });
 }
 function setPStyle(v) {
-  state.pstyle = v === 'mushaf' ? 'mushaf' : 'current';
+  state.pstyle = ['current','mushaf','madina','azhari','tajweed','simple','night'].includes(v) ? v : 'current';
+  if (state.pstyle === 'tajweed' && document.documentElement.dataset.tj !== 'on') setTajweed(true);
   document.documentElement.dataset.pstyle = state.pstyle;
   write(LS.pstyle, state.pstyle);
   paintStyleButtons();
@@ -269,6 +272,7 @@ function render() {
     if (pill) pill.textContent = tb.dataset.label;
   }
   fit();
+  if (document.documentElement.dataset.tj === 'on') { loadTajweedPages().then(() => paintTajweed()); }
 }
 
 /* ---------- المقاس ---------- */
@@ -299,39 +303,44 @@ function getMeasurer() {
   document.body.appendChild(clip);
   return measurer;
 }
-/* كل سطر ياخد عرض الصفحة بالظبط بتمدد أفقي بسيط للسطر كله:
-   مفيش فراغات بين الكلمات، والمسافات تفضل مضبوطة زي المصحف. */
+/* استواء السطور: التوزيع نفسه بقى CSS (flex space-between في fit.css)،
+   فالفراغ بيتوزع على المسافات بين الكلمات والحواف بتستوي يمين وشمال
+   من غير تمديد الحروف. شغل الدالة دي بقى حاجتين بس:
+   1) سطر قصير بالقياس (آخر سطر/نهاية سورة) يروح النص.
+   2) سطر أعرض من الصفحة يتصغر بتمدد بسيط عشان ما يطلعش بره. */
 function justifyLines(fs) {
   const inner = mushafInner;
   if (!inner) return;
   const innerW = inner.clientWidth;
   if (!innerW) return;
   const kids = Array.from(inner.children).filter(k => k.classList && k.classList.contains('ln'));
+  kids.forEach(k => {
+    k.classList.remove('jf-center');
+    k.style.transform = '';
+    k.style.wordSpacing = '';
+    k.style.transformOrigin = 'right center';
+  });
+  /* القياس والسطور بلوك، عشان الفليكس ما يخبيش العرض الطبيعي */
+  inner.classList.add('measuring');
   const range = document.createRange();
   const items = [];
   kids.forEach(k => {
-    k.style.transform = '';
-    k.style.transformOrigin = 'right center';
     const plain = (k.dataset.plain || '').trim();
-    if (!plain) return;
+    if (!plain || k.classList.contains('bism') || k.classList.contains('flow') || k.classList.contains('qcf')) return;
     range.selectNodeContents(k);
     const natural = range.getBoundingClientRect().width;
     if (natural > 10) items.push({ k, natural });
   });
+  inner.classList.remove('measuring');
   items.forEach(({ k, natural }) => {
-    const words = ((k.dataset.plain || '').trim().split(/\s+/).length) || 1;
-    const gaps = Math.max(1, words - 1);
-    let s = innerW / natural;
-    let ws = 0;
-    if (s > 1.22) {
-      const need = innerW - natural * 1.22;
-      ws = Math.min(0.5, need / gaps);
-      s = 1.22;
+    if (k.classList.contains('short') || natural < innerW * 0.60) {
+      k.classList.add('jf-center');
+      return;
     }
-    if (s < 0.88) s = 0.88;
-    if (ws > 0.02) k.style.wordSpacing = ws.toFixed(2) + 'px';
-    else k.style.wordSpacing = '';
-    if (Math.abs(s - 1) > 0.004) k.style.transform = 'scaleX(' + s.toFixed(4) + ')';
+    if (natural > innerW) {
+      const s = Math.max(0.85, innerW / natural);
+      k.style.transform = 'scaleX(' + s.toFixed(4) + ')';
+    }
   });
 }
 
@@ -697,7 +706,24 @@ function renderIndex(tab) {
     const list = $('#surahList');
     const draw = (q = '') => {
       const qq = q.trim();
-      const digits = ld(qq).replace(/[^0-9]/g, '');
+      const refM = ld(qq).match(/^\s*(\d{1,3})\s*[:：\/-]\s*(\d{1,3})\s*$/);
+      const nameM = qq.match(/^(.+?)\s+(\d{1,3})\s*$/);
+      let ayahHit = '';
+      const mkAyahHit = (sn, an) => {
+        const su = state.meta.surahs[sn - 1];
+        if (!su || an < 1 || an > su.ayahs) return '';
+        return `<button class="row page-hit" data-goto="${sn}:${an}">
+             <span class="num">${an}</span>
+             <span class="nm">سورة ${esc(su.short)} · الآية ${an}<span class="sub">افتح الآية في المصحف</span></span>
+             <span class="go">فتح</span></button>`;
+      };
+      if (refM) ayahHit = mkAyahHit(+refM[1], +refM[2]);
+      else if (nameM && !/^\d+$/.test(ld(nameM[1]).trim())) {
+        const nq0 = normAr(nameM[1].replace(/^سورة\s+/, ''));
+        const su = state.meta.surahs.find(x => normAr(x.short) === nq0 || normAr(x.name) === nq0 || normAr(x.short).includes(nq0));
+        if (su) ayahHit = mkAyahHit(su.n, +ld(nameM[2]));
+      }
+      const digits = ayahHit ? '' : ld(qq).replace(/[^0-9]/g, '');
       const pnum = digits ? parseInt(digits, 10) : NaN;
       const pageHit = (pnum >= 1 && pnum <= TOTAL)
         ? `<button class="row page-hit" data-page="${pnum}">
@@ -717,7 +743,7 @@ function renderIndex(tab) {
           <span class="nm">${esc(s.short)}<span class="sub">${s.type} · ${cnt} آية · صفحة ${pg}</span></span>
           <span class="go">فتح</span></button>`;
         }).join('');
-      list.innerHTML = pageHit + rows + '<div id="wordHits"></div>';
+      list.innerHTML = ayahHit + pageHit + rows + '<div id="wordHits"></div>';
       const wh = $('#wordHits');
       if (wh && window.AYSearch && qq.length >= 2) {
         wh.innerHTML = '<div class="empty">بيدور في الآيات…</div>';

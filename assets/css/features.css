@@ -1,0 +1,139 @@
+/* ===== آية ونور — ميزات إضافية (أدواتي) =====
+   كل الكلاسات مبدوءة بـ awf- عشان ما تتعارضش مع أي حاجة في الموقع.
+   الألوان من متغيرات الموقع نفسها (ذهبي/كريمي) وبتتبع الوضع الليلي تلقائيًا. */
+
+/* زر الفتح: لسان صغير ثابت على حافة الشاشة، ما بيحرّكش عرض المصحف */
+.awf-fab{
+  position:fixed; inset-inline-end:0; top:42%; z-index:90;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:10px 5px 9px; border:1px solid var(--gold-soft,rgba(169,127,54,.35));
+  border-inline-end:none; border-radius:12px 0 0 12px;
+  background:var(--surface,#fffdf8); color:var(--gold,#a97f36);
+  box-shadow:-4px 4px 16px rgba(90,70,30,.18);
+  font-family:'Plex Ar',system-ui,sans-serif; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+[dir="rtl"] .awf-fab{border-radius:0 12px 12px 0; box-shadow:4px 4px 16px rgba(90,70,30,.18)}
+.awf-fab svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.awf-fab span{writing-mode:vertical-rl; font-size:11px; font-weight:700; letter-spacing:.5px}
+.awf-fab:active{transform:scale(.96)}
+
+/* الخلفية المعتمة واللوحة */
+.awf-scrim{
+  position:fixed; inset:0; z-index:94; background:rgba(30,24,10,.45);
+  opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.awf-scrim.awf-on{opacity:1; pointer-events:auto}
+.awf-panel{
+  position:fixed; inset-inline:0; bottom:0; z-index:96;
+  max-width:580px; margin-inline:auto; max-height:90dvh;
+  display:flex; flex-direction:column;
+  background:var(--surface,#fffdf8); color:var(--ink,#1c3129);
+  border-top:1px solid var(--line,#e4d9c1); border-radius:22px 22px 0 0;
+  box-shadow:0 -16px 48px rgba(48,40,16,.28);
+  transform:translateY(104%); transition:transform .32s cubic-bezier(.22,.9,.25,1);
+  font-family:'Plex Ar',system-ui,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.awf-panel.awf-on{transform:translateY(0)}
+.awf-panel *{box-sizing:border-box}
+.awf-grip{width:44px; height:4px; border-radius:99px; background:var(--gold-soft,rgba(169,127,54,.35)); margin:9px auto 2px; flex:none}
+.awf-head{display:flex; align-items:center; gap:8px; padding:8px 16px 4px; flex:none}
+.awf-head b{font-size:17px; font-weight:700; flex:1}
+.awf-head small{display:block; font-size:11.5px; font-weight:500; color:var(--ink2,#61736a); margin-top:1px}
+.awf-x{
+  width:34px; height:34px; flex:none; border:none; border-radius:50%;
+  background:transparent; color:var(--ink2,#61736a); cursor:pointer;
+  display:grid; place-items:center;
+}
+.awf-x svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.awf-tabs{display:flex; gap:6px; padding:8px 16px 10px; flex:none}
+.awf-tab{
+  flex:1; padding:9px 4px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--line,#e4d9c1); background:transparent;
+  color:var(--ink2,#61736a); font-family:inherit; font-size:13px; font-weight:600;
+}
+.awf-tab.awf-on{background:var(--gold,#a97f36); border-color:var(--gold,#a97f36); color:#fff8e8}
+.awf-body{overflow-y:auto; padding:2px 16px 20px; -webkit-overflow-scrolling:touch}
+.awf-sec{display:none}
+.awf-sec.awf-on{display:block}
+.awf-sec h3{font-size:15px; font-weight:700; margin:6px 0 4px}
+.awf-sec p{font-size:13px; line-height:1.75; color:var(--ink2,#61736a); margin:4px 0 10px}
+.awf-note{
+  font-size:12.5px; line-height:1.75; border-radius:12px; padding:10px 12px; margin:10px 0;
+  background:rgba(169,127,54,.09); border:1px solid var(--gold-soft,rgba(169,127,54,.3));
+  color:var(--ink,#1c3129);
+}
+.awf-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:11px 16px; border-radius:13px; cursor:pointer;
+  border:1px solid var(--gold,#a97f36); background:var(--gold,#a97f36); color:#fff8e8;
+  font-family:inherit; font-size:14px; font-weight:700; text-decoration:none;
+}
+.awf-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.awf-btn.awf-ghost{background:transparent; color:var(--gold,#a97f36)}
+.awf-btn.awf-danger{background:transparent; border-color:#b3543f; color:#b3543f}
+.awf-btn:disabled{opacity:.45; cursor:default}
+.awf-btn.awf-wide{width:100%}
+.awf-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.awf-row .awf-btn{flex:1}
+.awf-field{display:block; margin:10px 0}
+.awf-field>span{display:block; font-size:12.5px; font-weight:600; color:var(--ink2,#61736a); margin-bottom:5px}
+.awf-field input,.awf-field select{
+  width:100%; padding:11px 12px; border-radius:12px; font-family:inherit; font-size:16px;
+  border:1px solid var(--line,#e4d9c1); background:var(--paper,#fcf9f2); color:var(--ink,#1c3129);
+}
+.awf-2col{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.awf-check{display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.6; margin:10px 0; cursor:pointer}
+.awf-check input{width:18px; height:18px; margin-top:2px; accent-color:var(--gold,#a97f36); flex:none}
+.awf-msg{font-size:13px; line-height:1.7; margin:10px 0; min-height:1.2em}
+.awf-msg.awf-ok{color:#2e7d4f}
+.awf-msg.awf-err{color:#b3543f}
+.awf-confirm{
+  border:1px solid #b3543f; border-radius:14px; padding:12px; margin:12px 0;
+  background:rgba(179,84,63,.06);
+}
+.awf-confirm p{color:var(--ink,#1c3129); margin-top:0}
+
+/* بطاقة الآية */
+.awf-cardwrap{
+  border-radius:16px; overflow:hidden; border:1px solid var(--gold-soft,rgba(169,127,54,.35));
+  background:#f7efdb; margin:10px 0; line-height:0;
+}
+.awf-cardwrap canvas{width:100%; height:auto; display:block}
+.awf-ayahprev{
+  font-family:'Hafs','Amiri Quran',serif; font-size:20px; line-height:2;
+  text-align:center; padding:6px 4px 0; color:var(--ink,#1c3129);
+}
+
+/* الختمة */
+.awf-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0}
+.awf-stat{
+  border:1px solid var(--line,#e4d9c1); border-radius:14px; padding:10px 6px; text-align:center;
+  background:var(--paper,#fcf9f2);
+}
+.awf-stat b{display:block; font-size:21px; font-weight:700; color:var(--gold,#a97f36); line-height:1.25}
+.awf-stat span{font-size:11.5px; color:var(--ink2,#61736a); font-weight:600}
+.awf-bar{height:9px; border-radius:99px; background:rgba(169,127,54,.16); overflow:hidden; margin:8px 0 4px}
+.awf-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#c9a34e,#a97f36); transition:width .4s}
+.awf-today{
+  text-align:center; border:1px solid var(--gold-soft,rgba(169,127,54,.35));
+  background:rgba(169,127,54,.08); border-radius:16px; padding:14px 12px; margin:12px 0;
+}
+.awf-today .awf-today-n{font-size:15px; font-weight:700; line-height:1.8}
+.awf-today .awf-today-n b{color:var(--gold,#a97f36); font-size:19px}
+.awf-mini{
+  width:44px; height:44px; border-radius:12px; cursor:pointer; flex:none;
+  border:1px solid var(--line,#e4d9c1); background:transparent; color:var(--ink,#1c3129);
+  font-family:inherit; font-size:18px; font-weight:700;
+}
+.awf-done-line{font-size:13px; text-align:center; color:var(--ink2,#61736a); margin:6px 0 0}
+
+@media (max-width:380px){
+  .awf-stats{grid-template-columns:repeat(3,1fr); gap:6px}
+  .awf-stat b{font-size:18px}
+  .awf-tab{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .awf-panel,.awf-scrim,.awf-bar i{transition:none}
+}

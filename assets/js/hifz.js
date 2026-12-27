@@ -135,7 +135,7 @@
           <button class="hz-again" data-act="reviewall" type="button">كل الورد</button>
         </div>
       </div>
-      <div class="hz-hint">نظام المراجعة: الآية ترجع بعد يوم، ثم يومين، ثم 4، 8، 16، 32 يوم. لما تثبت 3 مراجعات تتحول «متقن».</div>`;
+      <div class="hz-hint">نظام المراجعة: الآية ترجع بعد 3 أيام، ثم 7، ثم 14، ثم 30 يوم. لما تثبت 3 مراجعات تتحول «متقن».</div>`;
   }
 
   function pickKeys() { return keys().filter(k => atxt(k)); }
@@ -386,7 +386,7 @@
       r.srcNode = r.ac.createMediaStreamSource(stream);
       r.srcNode.connect(r.an);
       if (r.ac.state === 'suspended') { try { r.ac.resume(); } catch (e) {} }
-      r.lastVoice = 0; r.spoke = false; r.vad = 'on';
+      r.lastVoice = 0; r.spoke = false; r.voiceStart = 0; r.silAdv = 0; r.vad = 'on';
       vadTick();
     } catch (e) { r.vad = 'error'; }
   }
@@ -411,10 +411,14 @@
     if (level > VAD_TH) {
       r.lastVoice = now;
       if (!r.voiceStart) r.voiceStart = now;
-      if (now - r.voiceStart >= 300) r.spoke = true;   /* لازم 300 مللي صوت متصل قبل ما نعتبره بدأ يقرأ */
+      if (now - r.voiceStart >= 300) { r.spoke = true; r.silAdv = 0; }   /* لازم 300 مللي صوت متصل قبل ما نعتبره بدأ يقرأ */
     } else { r.voiceStart = 0; }
-    if (r.spoke && r.lastVoice && (now - r.lastVoice) > VAD_SIL && !pgm.all && pgm.speech !== 'on') {
-      r.lastVoice = now;
+    /* تقدم بالسكوت مرة واحدة بس بعد كلام فعلي، وبعدها المؤشر بيتصفّر:
+       مفيش تقدم تاني إلا لما يقرأ من جديد بعد الانتقال، والسكوت لوحده ما يقلبش الصفحة */
+    if (r.spoke && r.lastVoice && (now - r.lastVoice) > VAD_SIL && !pgm.all
+        && pgm.speech !== 'on' && pgm.speech !== 'local' && (r.silAdv || 0) < 1) {
+      r.silAdv = (r.silAdv || 0) + 1;
+      r.spoke = false; r.voiceStart = 0; r.lastVoice = 0;
       pageNextAuto();
     }
     r.rms = Math.round(level * 100) / 100;
@@ -433,6 +437,8 @@
   }
   function pageNextAuto() {
     if (!pgm) return;
+    /* بعد كل تقدم نصفّر مؤشر الكلام: اللي جاي محتاج قراءة جديدة فعلية */
+    if (pgm.rec) { pgm.rec.spoke = false; pgm.rec.voiceStart = 0; pgm.rec.lastVoice = 0; }
     pgm.i++;
     if (pgm.i >= pgm.keys.length) { pgm.all = true; pgm.i = pgm.keys.length - 1; stopVad(); stopPageRec(); }
     render();
@@ -684,7 +690,7 @@
           <button class="hz-ok" data-act="startdue" type="button"${dueL.length ? '' : ' disabled'}>ابدأ مراجعة المستحق</button>
           <button class="hz-btn" data-act="pagestart" type="button">تسميع الصفحة</button>
         </div>
-        <div class="hz-meta">كل آية بتحفظها بتدخل جدول: بكرة، وبعد 3 أيام، وبعد أسبوع، وبعد 14 يوم، وبعد شهر. لو قلت «أعيدها» بترجع النهاردة تاني.</div>
+        <div class="hz-meta">كل آية بتحفظها بتدخل جدول مراجعة: بعد 3 أيام، ثم 7، ثم 14، ثم 30 يوم. لو قلت «أعيدها» بترجع النهاردة تاني.</div>
         ${rows ? `<div class="hz-due-list">${rows}</div>` : '<div class="hz-res">مفيش حاجة مستحقة النهاردة. ارجع بكرة أو احفظ آية جديدة من المصحف بزرار «احفظ».</div>'}
       </div>`;
   }
@@ -692,7 +698,7 @@
 
   /* ================= خطة الحفظ والمراجعة ================= */
   const PKEY = 'mushaf.plan';
-  const PL = Object.assign({ on: false, s: 1, a: 1, per: 5, started: 0, log: {} }, read(PKEY, {}) || {});
+  const PL = Object.assign({ on: false, s: 1, a: 1, per: 5, started: 0, log: {}, done: false, startIdx: null }, read(PKEY, {}) || {});
   const plSave = () => write(PKEY, PL);
   let planSetup = false, plPer = PL.per || 5;
 
@@ -730,7 +736,10 @@
 
   function viewPlan() {
     const on = PL.on;
-    const idx = on ? ayahIndex(PL.s, PL.a) : 0;
+    const doneAll = on && !!PL.done;
+    const posIdx = doneAll ? TOT() : (on ? ayahIndex(PL.s, PL.a) - 1 : 0); /* آيات قبل موضعك الحالي */
+    const startIdx = (on && typeof PL.startIdx === 'number') ? PL.startIdx : 0;
+    const idx = on ? Math.max(0, posIdx - startIdx) : 0; /* اللي حفظته في الخطة دي فعلًا */
     const rawPct = on ? idx / TOT() * 100 : 0;
     const pct = on ? Math.min(100, Math.round(rawPct)) : 0;
     const pctTxt = rawPct >= 10 ? toAr(Math.round(rawPct)) + '%' : toAr(Math.round(rawPct * 10) / 10) + '%';
@@ -749,8 +758,10 @@
           ${streak() > 1 ? `<i class="hz-streak">${toAr(streak())} يوم متتابع</i>` : ''}
         </div>
         <div class="hz-jr-bar"><i style="width:${pct}%"></i></div>
-        <div class="hz-jr-meta">${on
-          ? `انت وقفت عند <b>${esc(clean(sname(PL.s)))}</b> · الآية ${toAr(PL.a)} — حفظت ${toAr(idx)} ${ayWord(idx)} — ${pctTxt} من المصحف`
+        <div class="hz-jr-meta">${doneAll
+          ? `خلصت الخطة ووصلت لآخر المصحف — حفظت ${toAr(idx)} ${ayWord(idx)} في الخطة دي — ${pctTxt} من المصحف. بارك الله فيك، وكمّل مراجعة.`
+          : on
+          ? `انت وقفت عند <b>${esc(clean(sname(PL.s)))}</b> · الآية ${toAr(PL.a)} — حفظت ${toAr(idx)} ${ayWord(idx)} في الخطة دي — ${pctTxt} من المصحف`
           : 'لسه مبدئتش. اختار منين تبدأ وكام آية في اليوم، والتطبيق يفضل يوريك انت واقف فين ويفكّرك تراجع.'}</div>
         ${on ? '' : `<button class="hz-big" data-act="plansetup" type="button">ابدأ</button>`}
       </div>`;
@@ -768,7 +779,11 @@
         <button class="hz-ok" data-act="planstart" type="button">يلا نبدأ</button>
       </div>` : '';
 
-    const today = on ? `<div class="hz-card">
+    const today = doneAll ? `<div class="hz-card">
+        <div class="hz-h">الخطة اكتملت ✓</div>
+        <div class="hz-meta">وصلت لآخر المصحف. مفيش ورد جديد — ركّز على المراجعة المستحقة تحت، أو ابدأ خطة جديدة من الأول.</div>
+        <div class="hz-row"><button class="hz-ok" data-act="planrestart" type="button">ابدأ خطة جديدة</button></div>
+      </div>` : on ? `<div class="hz-card">
         <div class="hz-h">ورد النهاردة ${doneToday ? '<i class="hz-done">✓ خلص</i>' : ''}</div>
         <div class="hz-ref">${esc(clean(sname(rng.s)))} · من الآية ${toAr(rng.a1)} إلى ${toAr(rng.a2)}</div>
         <div class="hz-ayah small">${esc(atxt(rng.s + ':' + rng.a1))}${rng.a2 > rng.a1 ? ' …' : ''}</div>
@@ -782,7 +797,7 @@
     return head + setup + today + `<div class="hz-card">
         <div class="hz-h">جدول المراجعة</div>
         <div class="hz-tbl">${rows}</div>
-        <div class="hz-meta">كل آية بتحفظها بترجع لك بكرة، وبعد 3 أيام، وبعد أسبوع، وبعد 14، وبعد شهر.</div>
+        <div class="hz-meta">كل آية بتحفظها بترجع لك بعد 3 أيام، ثم 7، ثم 14، ثم 30 يوم.</div>
       </div>`;
   }
 
@@ -916,8 +931,10 @@
       const sN = sv ? parseInt(sv.value, 10) : PL.s;
       const aN = av ? Math.max(1, Math.min(state.meta.surahs[sN - 1].ayahs, parseInt(av.value, 10) || 1)) : 1;
       PL.on = true; PL.s = sN; PL.a = aN; PL.per = plPer; PL.started = dayNum(); PL.log = PL.log || {};
+      PL.done = false; PL.startIdx = ayahIndex(sN, aN) - 1; /* التقدم يتحسب من هنا، مش من أول المصحف */
       plSave(); planSetup = false; render(); return;
     }
+    if (act === 'planrestart') { PL.on = false; PL.done = false; PL.s = 1; PL.a = 1; PL.startIdx = null; planSetup = true; plSave(); render(); return; }
     if (act === 'plantoday') {
       const r = planRange();
       A.closeSheet();
@@ -930,7 +947,10 @@
       const r = planRange();
       for (let a = r.a1; a <= r.a2; a++) addKey(r.s + ':' + a);
       PL.a = r.a2 + 1;
-      if (PL.a > state.meta.surahs[PL.s - 1].ayahs) { PL.s = Math.min(114, PL.s + 1); PL.a = 1; }
+      if (PL.a > state.meta.surahs[PL.s - 1].ayahs) {
+        if (PL.s >= 114) { PL.done = true; PL.s = 114; PL.a = state.meta.surahs[113].ayahs; }
+        else { PL.s += 1; PL.a = 1; }
+      }
       PL.log[dayNum()] = 1; plSave(); paintBadge(); render(); return;
     }
     if (act === 'reviewtoday') { view = 'due'; revDue = false; render(); return; }
@@ -1077,7 +1097,7 @@
     if (prevNotifs) prevNotifs();
     const nb = $('#notifBody');
     if (!nb) return;
-    const n = due().length;
+    const n = allDue().length; /* زي شارة المستحق بالظبط: كل الآيات مش نطاق الورد الحالي بس */
     const rows = Array.from(nb.querySelectorAll('.notif-item'));
     const row = rows.find(r => r.dataset.act === 'mem') || rows.find(r => /ورد الحفظ/.test(r.textContent));
     if (row) {

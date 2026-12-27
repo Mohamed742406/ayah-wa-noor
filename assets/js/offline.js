@@ -13,7 +13,21 @@
   const OFF = Object.assign({ surahs: {} }, read(KEY, {}) || {});
   const save = () => write(KEY, OFF);
 
-  const C_AUDIO = 'audio-v1', C_DATA = 'data-', C_MODEL = 'model-v1';
+  /* أسماء كاشات ثابتة لا ترتبط برقم إصدار التطبيق — نفس أسماء sw.js بالضبط،
+     عشان تحديث الـService Worker ما يمسحش التنزيلات. الكاشات القديمة
+     (data-ayn-* وayah-audio-v1) تُقرأ وتُمسح مع الحالية، والـSW بيرحّلها عند التفعيل. */
+  const C_AUDIO = 'audio-v1', C_DATA = 'data-ayn', C_MODEL = 'model-v1';
+  const LEGACY_AUDIO = 'ayah-audio-v1';
+  const isLegacyData = n => /^data-ayn-.+/.test(n);
+  const isDataCache = n => n === C_DATA || isLegacyData(n);
+  const isAudioCache = n => n === C_AUDIO || n === LEGACY_AUDIO || /^audio-/.test(n);
+  const isModelCache = n => n === C_MODEL || /^model-/.test(n);
+  const TOTAL_PAGES = 604;
+  /* أسماء الكاشات الموجودة فعلًا من نوع معين — من غير ما نخلق كاشات فاضية بالفتح */
+  async function existingCaches(pred) {
+    if (!window.caches) return [];
+    try { return (await caches.keys()).filter(pred); } catch (e) { return []; }
+  }
   const pad3 = n => String(n).padStart(3, '0');
   const recOf = id => (window.REC ? window.REC.get(id) : { id: 'husary', name: 'محمود خليل الحصري', dir: 'Husary_128kbps' });
   const curRec = () => recOf(read(A.LS.reciter, 'husary'));
@@ -43,10 +57,37 @@
   /* ---------- حالة الكاش ---------- */
   async function cachedAyahs(s, dir) {
     if (!window.caches) return 0;
-    const c = await caches.open(C_AUDIO);
-    const keys = await c.keys();
     const pre = '/data/' + dir + '/' + pad3(s);
-    return keys.filter(r => r.url.indexOf(pre) > -1).length;
+    const urls = new Set();
+    for (const name of await existingCaches(isAudioCache)) {
+      const c = await caches.open(name);
+      for (const r of await c.keys()) if (r.url.indexOf(pre) > -1) urls.add(r.url);
+    }
+    return urls.size;
+  }
+  /* عدد صفحات النص المحفوظة فعلًا (أرقام صفحات مميزة) في كاش البيانات الحالي والقديم */
+  async function cachedPages() {
+    const pages = new Set();
+    for (const name of await existingCaches(isDataCache)) {
+      const c = await caches.open(name);
+      for (const r of await c.keys()) {
+        const m = /\/pages\/(\d{3})\.json/.exec(r.url);
+        if (m) pages.add(+m[1]);
+      }
+    }
+    return pages.size;
+  }
+  /* تنزيل ملف واحد والتحقق منه: النجاح بس لو الرد ok واتخزن وموجود في الكاش بعدها.
+     نسخة موجودة ناجحة (ok) تُحسب؛ نسخة معتمة قديمة (opaque من no-cors) غير قابلة
+     للتحقق فتتعاد محاولتها بـCORS، ولو فشلت تتحسب فشل وتفضل النسخة القديمة مكانها. */
+  async function fetchToCache(cache, u) {
+    const hit = await cache.match(u);
+    if (hit && hit.ok) return true;
+    const r = await fetch(u, { mode: 'cors', cache: 'no-cache' });
+    if (!r || !r.ok) return false;
+    await cache.put(u, r);
+    const saved = await cache.match(u);
+    return !!(saved && saved.ok);
   }
   async function usage() {
     try {
@@ -64,27 +105,22 @@
   }
 
   /* ---------- التنزيل ---------- */
-  let JOB = null; /* {s, done, total, stop} */
+  let JOB = null; /* {s|text, done: اتعالج, ok: نجح واتحقق, fail: فشل, total, stop} */
   async function download(s) {
     const rec = curRec();
     const n = sAyahs(s);
     if (!n) return;
     const url = a => (window.REC ? window.REC.url(rec.dir, s, a) : '');
     const c = await caches.open(C_AUDIO);
-    const dc = await caches.open('data-ayn-3');
-    JOB = { s, done: 0, total: n, stop: false };
+    const dc = await caches.open(C_DATA);
+    JOB = { s, done: 0, ok: 0, fail: 0, total: n, stop: false };
     paint();
     const one = async a => {
       if (JOB.stop) return;
-      const u = url(a);
-      try {
-        const hit = await c.match(u);
-        if (!hit) {
-          const r = await fetch(u, { mode: 'no-cors', cache: 'no-cache' });
-          if (r) await c.put(u, r);
-        }
-      } catch (e) { /* نكمل الباقي */ }
+      let ok = false;
+      try { ok = await fetchToCache(c, url(a)); } catch (e) { ok = false; }
       JOB.done++;
+      if (ok) JOB.ok++; else JOB.fail++;
       if (JOB.done % 3 === 0 || JOB.done === JOB.total) paint();
     };
     /* 4 طلبات في نفس الوقت */
@@ -93,42 +129,64 @@
       while (list.length && !JOB.stop) await one(list.shift());
     });
     await Promise.all(workers);
-    /* التوقيتات + صفحات النص */
-    try { const r = await fetch('data/wt/' + rec.id + '.json'); if (r.ok) await dc.put('data/wt/' + rec.id + '.json', r.clone()); } catch (e) {}
+    /* التوقيتات + صفحات النص — فشلهم يتحسب ويظهر، ما يتقالش نجاح كامل من غيرهم */
+    let extraFail = 0;
+    if (!JOB.stop) {
+      try { if (!(await fetchToCache(dc, 'data/wt/' + rec.id + '.json'))) extraFail++; }
+      catch (e) { extraFail++; }
+    }
     const pg = await pagesOf(s);
-    if (pg) {
+    if (pg && !JOB.stop) {
       for (let p = pg.p1; p <= pg.p2; p++) {
         if (JOB.stop) break;
-        const u = 'data/pages/' + pad3(p) + '.json';
-        try { const hit = await dc.match(u); if (!hit) { const r = await fetch(u); if (r.ok) await dc.put(u, r.clone()); } } catch (e) {}
+        try { if (!(await fetchToCache(dc, 'data/pages/' + pad3(p) + '.json'))) extraFail++; }
+        catch (e) { extraFail++; }
       }
     }
-    if (!JOB.stop) {
-      OFF.surahs[s] = { rec: rec.id, at: Date.now(), n, ayahs: JOB.done };
-      save();
+    const { ok, fail, stop: stopped } = JOB;
+    /* السجل يعكس اللي اتحقق فعلًا على الجهاز، مش اللي اتطلب */
+    const have = await cachedAyahs(s, rec.dir);
+    if (have > 0) {
+      OFF.surahs[s] = { rec: rec.id, at: Date.now(), n, ayahs: Math.min(have, n) };
+    } else {
+      delete OFF.surahs[s];
     }
-    const stopped = JOB.stop;
+    save();
     JOB = null;
     paint();
-    if (!stopped) toast('خلص تنزيل سورة ' + sName(s) + ' — بقت تشتغل من غير نت');
+    if (stopped) toast('وقف التنزيل — اتحفظ ' + ok + ' من ' + n + ' آية من سورة ' + sName(s));
+    else if (fail === 0 && extraFail === 0) toast('خلص تنزيل سورة ' + sName(s) + ' — بقت تشتغل من غير نت');
+    else toast('اتنزّل ' + ok + ' من ' + n + ' آية من سورة ' + sName(s) + '، وفشل ' + fail +
+      (extraFail ? ' و' + extraFail + ' ملف نص/توقيتات' : '') + ' — جرّب تاني وانت متصل');
   }
 
   async function downloadText() {
-    const dc = await caches.open('data-ayn-3');
-    JOB = { text: true, done: 0, total: 604, stop: false };
+    const dc = await caches.open(C_DATA);
+    JOB = { text: true, done: 0, ok: 0, fail: 0, total: TOTAL_PAGES, stop: false };
     paint();
-    const pages = Array.from({ length: 604 }, (_, i) => i + 1);
+    const pages = Array.from({ length: TOTAL_PAGES }, (_, i) => i + 1);
     const one = async p => {
-      const u = 'data/pages/' + pad3(p) + '.json';
-      try { const hit = await dc.match(u); if (!hit) { const r = await fetch(u); if (r && r.ok) await dc.put(u, r.clone()); } } catch (e) {}
+      let ok = false;
+      try { ok = await fetchToCache(dc, 'data/pages/' + pad3(p) + '.json'); } catch (e) { ok = false; }
       JOB.done++;
+      if (ok) JOB.ok++; else JOB.fail++;
       if (JOB.done % 10 === 0 || JOB.done === JOB.total) paint();
     };
     const workers = Array.from({ length: 6 }, async () => { while (pages.length && !JOB.stop) await one(pages.shift()); });
     await Promise.all(workers);
-    const stopped = JOB.stop;
+    /* meta.json جزء من «المصحف على الجهاز»: من غيره الواجهة ما تفتحش أوفلاين */
+    let metaOk = false;
+    if (!JOB.stop) {
+      try { metaOk = await fetchToCache(dc, 'data/meta.json'); } catch (e) { metaOk = false; }
+    }
+    const { ok, fail, stop: stopped } = JOB;
     JOB = null; paint();
-    if (!stopped) toast('المصحف كله بقى على الجهاز — تقرأه من غير نت');
+    /* «المصحف كله» بس لو الـ604 صفحة كلهم اتحققوا على الجهاز فعلًا */
+    const have = await cachedPages();
+    if (stopped) toast('وقف التنزيل — على الجهاز ' + have + ' من ' + TOTAL_PAGES + ' صفحة');
+    else if (fail === 0 && metaOk && have >= TOTAL_PAGES) toast('المصحف كله بقى على الجهاز — تقرأه من غير نت');
+    else toast('اتنزّل ' + ok + ' من ' + TOTAL_PAGES + ' صفحة، وفشل ' + fail +
+      (metaOk ? '' : ' وملف البيانات الأساسية') + ' — جرّب تاني وانت متصل');
   }
 
   async function downloadModel() {
@@ -138,9 +196,15 @@
     try {
       await window.AYASR.load(st => {
         const b = $('#offModelState');
-        if (b) b.textContent = st === 'ready' ? 'المحرك جاهز ومحفوظ على الجهاز' : 'بينزّل المحرك…';
+        if (b) b.textContent = st === 'ready' ? 'المحرك جاهز — بيتحقق من حفظه على الجهاز…' : 'بينزّل المحرك…';
       });
-      toast('محرك التسميع اتحفظ — التسميع يشتغل من غير نت');
+      /* النجاح مشروط بوجود ملفات المحرك في الكاش فعلًا، مش بمجرد انتهاء التحميل */
+      if (await modelReady()) {
+        toast('محرك التسميع اتحفظ — التسميع يشتغل من غير نت');
+      } else {
+        if (box) box.textContent = 'المحرك اشتغل بس ما اتحفظش على الجهاز. جرّب تاني وانت متصل.';
+        toast('محرك التسميع ما اتحفظش على الجهاز — جرّب تاني وانت متصل');
+      }
     } catch (e) {
       if (box) box.textContent = 'مش عارف ينزّل المحرك دلوقتي. جرّب تاني وانت متصل.';
     }
@@ -161,18 +225,32 @@
   }
 
   async function clearAll() {
-    if (!confirm('تمسح كل التلاوة والنص اللي متحمّل؟')) return;
-    if (window.caches) { await caches.delete(C_AUDIO); await caches.delete('data-ayn-3'); }
+    if (!confirm('تمسح كل التلاوة والنص ومحرك التسميع اللي متحمّل؟')) return;
+    /* يمسح فعلًا: كاش البيانات الحالي والقديم، وكاش الصوت الحالي والقديم، وكاش الموديل.
+       كاش الـshell يفضل عشان التطبيق نفسه يفضل يفتح أوفلاين. */
+    let remaining = 0;
+    if (window.caches) {
+      const targets = await existingCaches(n => isDataCache(n) || isAudioCache(n) || isModelCache(n));
+      await Promise.all(targets.map(n => caches.delete(n)));
+      /* تحقق فعلي قبل إعلان المسح: أي ملف باقي في كاشات التنزيلات يتحسب */
+      for (const name of await existingCaches(n => isDataCache(n) || isAudioCache(n) || isModelCache(n))) {
+        const c = await caches.open(name);
+        remaining += (await c.keys()).length;
+      }
+    }
     OFF.surahs = {}; save(); paint();
-    toast('اتمسح. تقدر تنزّل تاني وقت ما تحب');
+    if (remaining === 0) toast('اتمسح. تقدر تنزّل تاني وقت ما تحب');
+    else toast('لسه فيه ' + remaining + ' ملف ما اتمسحش — جرّب تاني');
   }
   async function clearSurah(s) {
     const rec = recOf((OFF.surahs[s] || {}).rec || curRec().id);
     if (window.caches) {
-      const c = await caches.open(C_AUDIO);
-      const keys = await c.keys();
       const pre = '/' + rec.dir + '/' + pad3(s);
-      await Promise.all(keys.filter(r => r.url.indexOf(pre) > -1).map(r => c.delete(r)));
+      for (const name of await existingCaches(isAudioCache)) {
+        const c = await caches.open(name);
+        const keys = await c.keys();
+        await Promise.all(keys.filter(r => r.url.indexOf(pre) > -1).map(r => c.delete(r)));
+      }
     }
     delete OFF.surahs[s]; save(); paint();
   }
@@ -257,7 +335,8 @@
 
   function progText() {
     if (!JOB) return '';
-    return JOB.done + ' من ' + JOB.total;
+    /* العداد يعرض اللي نجح واتحقق، والفشل يظهر لوحده وما يتحسبش نجاح */
+    return JOB.ok + ' من ' + JOB.total + (JOB.fail ? ' · فشل ' + JOB.fail : '');
   }
   function installState() {
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return 'مثبّت بالفعل';
@@ -280,12 +359,15 @@
     const list = $('#offList');
     if (list) {
       const ids = Object.keys(OFF.surahs).map(Number).sort((a, b) => a - b);
-      const full = await (async () => { try { const c = await caches.open('data-ayn-3'); return (await c.keys()).filter(r => r.url.indexOf('/pages/') > -1).length; } catch (e) { return 0; } })();
+      const full = await cachedPages().catch(() => 0);
       let html = '';
-      if (full > 400) html += `<div class="off-item"><b>المصحف كله (نص)</b><span>${full} صفحة</span><i class="ok">✓</i></div>`;
+      /* «المصحف كله» بس عند 604 صفحة كاملة؛ أقل من كدة يظهر جزئي بعدده الحقيقي */
+      if (full >= TOTAL_PAGES) html += `<div class="off-item"><b>المصحف كله (نص)</b><span>${full} صفحة</span><i class="ok">✓</i></div>`;
+      else if (full > 0) html += `<div class="off-item"><b>نص المصحف (جزئي)</b><span>${full} من ${TOTAL_PAGES} صفحة</span><i>⋯</i></div>`;
       if (!ids.length && !html) html = '<div class="off-empty">لسه مفيش حاجة متحمّلة. نزّل سورة من فوق وتبقى معاك من غير نت.</div>';
       for (const s of ids) {
         const d = OFF.surahs[s];
+        if (!d) continue; /* اتمسحت أثناء الحساب (زر المسح) */
         const have = await cachedAyahs(s, recOf(d.rec).dir);
         const total = d.n || sAyahs(s);
         const okAll = have >= total;
@@ -339,24 +421,8 @@
 
   /* ---------- تسجيل عامل الخدمة ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const SW_URL = 'sw.js?v=ayn-15';
-    window.addEventListener('load', async () => {
-      try {
-        const hadCtl = !!navigator.serviceWorker.controller;
-        const reg = await navigator.serviceWorker.register(SW_URL, { updateViaCache: 'none' });
-        const ping = () => reg.update().catch(() => {});
-        ping();
-        setTimeout(ping, 4000);
-        setInterval(ping, 10 * 60 * 1000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (!hadCtl) return;
-          if (sessionStorage.getItem('ayn-reloaded') === '1') return;
-          sessionStorage.setItem('ayn-reloaded', '1');
-          location.reload();
-        });
-        setTimeout(() => sessionStorage.removeItem('ayn-reloaded'), 10000);
-      } catch (e) {}
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     });
   }
 

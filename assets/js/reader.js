@@ -47,15 +47,30 @@
   }
 
   /* ---------- التشغيل ---------- */
-  const CACHE = 'ayah-audio-v1';
+  /* نفس كاش الصوت الثابت في sw.js وoffline.js عشان التنزيل ما يضيعش عند تحديث
+     الـService Worker ولا يبقى في كاش ما حدش بيقرأه أو بيمسحه. النسخ القديمة في
+     ayah-audio-v1 لسه بتتقرأ كبديل لحد ما الـSW يرحّلها عند التفعيل. */
+  const CACHE = 'audio-v1';
+  const LEGACY_CACHE = 'ayah-audio-v1';
+  async function cachedAudio(url) {
+    if (!('caches' in window)) return null;
+    try {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(url);
+      if (hit) return hit;
+      if ((await caches.keys()).includes(LEGACY_CACHE)) {
+        const old = await caches.open(LEGACY_CACHE);
+        return (await old.match(url)) || null;
+      }
+    } catch (e) {}
+    return null;
+  }
   async function srcFor(s, a) {
     const url = urlOf(s, a);
-    if ('caches' in window) {
-      try {
-        const c = await caches.open(CACHE);
-        const hit = await c.match(url);
-        if (hit) return URL.createObjectURL(await hit.blob());
-      } catch (e) {}
+    const hit = await cachedAudio(url);
+    /* نسخة خطأ محفوظة (مش ok ومش معتمة) ما تتشغلش؛ المعتمة القديمة نحاول نشغلها */
+    if (hit && (hit.ok || hit.type === 'opaque')) {
+      try { return URL.createObjectURL(await hit.blob()); } catch (e) {}
     }
     return url;
   }
@@ -223,7 +238,8 @@
     }
     if (sec === 'download') {
       html += `<div class="rd-sec"><div class="rd-sec-t">تنزيل المقطع للاستخدام من غير نت</div><div class="rd-box">
-          <div class="rd-dl"><div class="rd-dl-bar"><span id="rdDlBar"></span></div><span class="rd-dl-txt" id="rdDlTxt">${P.from}–${P.to}</span></div>
+          <div class="rd-dl"><div class="rd-dl-bar"><span id="rdDlBar"></span></div><span class="rd-dl-txt" id="rdDlTxt">${P.from}–${P.to}</span>
+          <button class="rd-seg-edit" id="rdDlGo" type="button">نزّل المقطع</button></div>
           <div class="rd-hint">هيتم تنزيل ${P.to - P.from + 1} آية من ${esc(surahName(P.s))} بصوت ${esc(recOf(P.reciter).name)}.</div>
         </div></div>`;
     }
@@ -258,7 +274,7 @@
       if (e.target.closest('#rdSegOk')) { $('#rdSegForm').classList.remove('on'); $('.rd-seg-val').textContent = surahName(s) + ' ' + f + '–' + t; }
       return;
     }
-    if (e.target.id === 'rdDlGo' || e.target.closest('#rdDlGo')) { downloadSegment(); return; }
+    if (e.target.id === 'rdDlGo' || e.target.closest('#rdDlGo')) { return downloadSegment(); }
   });
   $('#rdPanelBody').addEventListener('input', e => {
     if (e.target.id === 'rdVol') { P.volume = parseInt(e.target.value, 10) / 100; audio.volume = P.volume; saveP(); }
@@ -266,24 +282,41 @@
 
   /* ---------- التنزيل ---------- */
   async function downloadSegment() {
-    if (!('caches' in window)) { $('#rdDlTxt').textContent = 'المتصفح مش بيدعم'; return; }
+    const setTxt = t => { const el = $('#rdDlTxt'); if (el) el.textContent = t; };
+    const setBar = pct => { const el = $('#rdDlBar'); if (el) el.style.width = pct + '%'; };
+    if (!('caches' in window)) { setTxt('المتصفح مش بيدعم'); return; }
     const c = await caches.open(CACHE);
     const total = P.to - P.from + 1;
-    let done = 0;
-    $('#rdDlTxt').textContent = '0/' + total;
+    let done = 0, ok = 0, fail = 0;
+    setTxt('0/' + total);
     for (let a = P.from; a <= P.to; a++) {
       const url = urlOf(P.s, a);
+      let good = false;
       try {
-        if (!(await c.match(url))) {
-          const res = await fetch(url, { mode: 'cors' });
-          if (res.ok) await c.put(url, res);
+        const hit = await cachedAudio(url);
+        if (hit && hit.ok) {
+          /* موجود ومتحقق منه؛ نثبّته في الكاش الحالي لو كان في القديم */
+          if (!(await c.match(url))) await c.put(url, hit.clone());
+          good = !!(await c.match(url));
+        } else {
+          /* مش موجود، أو نسخة معتمة قديمة غير قابلة للتحقق: ننزّل بـCORS ونتحقق */
+          const res = await fetch(url, { mode: 'cors', cache: 'no-cache' });
+          if (res && res.ok) {
+            await c.put(url, res);
+            const saved = await c.match(url);
+            good = !!(saved && saved.ok);
+          }
         }
-      } catch (err) {}
+      } catch (err) { good = false; }
       done++;
-      $('#rdDlBar').style.width = (done / total * 100) + '%';
-      $('#rdDlTxt').textContent = done + '/' + total;
+      if (good) ok++; else fail++;
+      setBar(done / total * 100);
+      setTxt(ok + '/' + total + (fail ? ' · فشل ' + fail : ''));
     }
-    $('#rdDlTxt').textContent = 'محمّل ✓';
+    /* «محمّل ✓» بس لو كل الآيات اتحققت على الجهاز؛ غير كدة النتيجة الحقيقية تظهر */
+    if (fail === 0) setTxt('محمّل ✓');
+    else if (ok > 0) setTxt('اتحمّل ' + ok + ' من ' + total + ' — فشل ' + fail + '، جرّب تاني وانت متصل');
+    else setTxt('فشل التنزيل — اتأكد من النت وجرّب تاني');
   }
 
   /* ---------- فتح/غلق الشاشة ---------- */

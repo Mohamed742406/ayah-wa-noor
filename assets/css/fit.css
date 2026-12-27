@@ -133,7 +133,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   html[data-mushaf="on"] .mushaf-inner {
     top: calc(var(--top-chrome, 118px) + 10px) !important;
-    bottom: calc(var(--bot-chrome, 58px) + 10px) !important;
+    bottom: calc(var(--bot-chrome, 58px) + 28px) !important;
     left: 12px !important;
     right: 12px !important;
   }
@@ -157,7 +157,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 
 /* ===== سطور خطوط المصحف (QCF): كل سطر بعرض الصفحة، والمسافات متوزعة بالتساوي ===== */
-.mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif; padding: 2px 0 10px; }
+.mushaf-inner.qcf { font-family: var(--qcf-font, 'Hafs'), 'Hafs', serif; padding: 2px 0 20px; }
 .mushaf-inner.qcf .ln.qcf { white-space: nowrap; text-align: right; }
 .mushaf-inner.qcf-flex .ln.qcf {
   display: flex;
@@ -180,3 +180,102 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* خط المصحف رفيع شوية عن المطبوع — نسمّكه لمسة */
   html[data-qcf="1"] .mushaf-inner.qcf .ln.qcf { -webkit-text-stroke: 0.42px currentColor; }
 }
+
+/* ===== استواء السطور: الفراغ يتوزع بين الكلمات، والحواف على خط واحد ===== */
+.mushaf-inner .ln:not(.short):not(.bism):not(.flow):not(.qcf) {
+  display: flex; justify-content: space-between; align-items: baseline; width: 100%;
+}
+.mushaf-inner .ln:not(.short):not(.bism):not(.flow):not(.qcf) > * { flex: 0 0 auto; }
+.mushaf-inner .ln.jf-center { justify-content: center; gap: 0.35em; }
+.mushaf-inner.measuring .ln { display: block !important; }
+
+/* ===== صفحة كاملة بطول الفون + برواز مزخرف بطابع المصحف المطبوع ===== */
+@media (max-width: 520px) and (orientation: portrait) {
+  .stage { padding: 4px 6px !important; }
+  .stage > .mushaf {
+    width: 100% !important; height: 100% !important; max-width: 100% !important;
+    border: 2px solid #c9a25e; border-radius: 8px;
+    box-shadow: inset 0 0 0 1px #fdf9ee, inset 0 0 0 4px rgba(201,162,94,.30),
+      inset 0 0 26px rgba(201,162,94,.14), 0 10px 26px -18px rgba(70,52,18,.55);
+    background: radial-gradient(120% 90% at 50% 0%, #fdf9ee 0%, #f8f0dc 55%, #f2e7cc 100%);
+  }
+  /* إطار داخلي رفيع + أركان مزخرفة ذهبية */
+  .mushaf::before {
+    content: ''; position: absolute; inset: 5px; display: block; pointer-events: none;
+    border: 1px solid rgba(201,162,94,.65); border-radius: 5px;
+    background:
+      radial-gradient(circle at 0 0, transparent 13px, rgba(201,162,94,.55) 13.5px, transparent 14.5px),
+      radial-gradient(circle at 100% 0, transparent 13px, rgba(201,162,94,.55) 13.5px, transparent 14.5px),
+      radial-gradient(circle at 0 100%, transparent 13px, rgba(201,162,94,.55) 13.5px, transparent 14.5px),
+      radial-gradient(circle at 100% 100%, transparent 13px, rgba(201,162,94,.55) 13.5px, transparent 14.5px);
+  }
+  .mushaf::after {
+    content: ''; position: absolute; inset: 9px; display: block; pointer-events: none;
+    border: 1px solid rgba(201,162,94,.35); border-radius: 3px; opacity: 1;
+  }
+  /* الترويسة داخل الإطار: سورة يمين، صفحة نص، جزء شمال */
+  .mushaf-band {
+    top: 12px; left: 18px; right: 18px; height: 24px; padding: 0;
+    border-bottom: 1px solid rgba(201,162,94,.45);
+    font-size: 10.5px; font-weight: 600; color: #8a6a2f;
+  }
+  /* النص داخل الإطار، والسطور الـ15 متوزعة على الطول كله */
+  .mushaf-inner {
+    top: 44px !important; bottom: 30px !important; left: 18px !important; right: 18px !important;
+    justify-content: space-between !important;
+  }
+  html[data-mushaf="on"] .mushaf-inner {
+    top: calc(var(--top-chrome, 118px) + 40px) !important;
+    bottom: calc(var(--bot-chrome, 58px) + 26px) !important;
+    left: 18px !important; right: 18px !important;
+  }
+  html[data-mushaf="on"] .mushaf-band { top: calc(var(--top-chrome, 118px) + 12px) !important; left: 18px !important; right: 18px !important; }
+  .mushaf-foot { bottom: 10px; font-size: 10px; color: #8a6a2f; font-weight: 600; }
+  html[data-theme="dark"] .stage > .mushaf {
+    background: radial-gradient(120% 90% at 50% 0%, #221d13 0%, #1b1710 60%, #15120c 100%);
+    border-color: #7a6033;
+  }
+}
+
+/* ===== أشكال المصحف المشهورة (اختيارات شكل الصفحة) ===== */
+@media (max-width: 520px) and (orientation: portrait) {
+  /* مصحف المدينة: إطار ذهبي أغنى */
+  html[data-pstyle="madina"] .stage > .mushaf { border-width: 3px; border-color: #b98f3e;
+    background: radial-gradient(120% 90% at 50% 0%, #fffdf4 0%, #faf1da 55%, #f3e5c2 100%); }
+  html[data-pstyle="madina"] .mushaf::before { border-color: rgba(185,143,62,.85); }
+  /* المصحف الأزهري: ورق كريمي وإطار أخضر وذهبي */
+  html[data-pstyle="azhari"] .stage > .mushaf { border-color: #1e6b4f;
+    background: radial-gradient(120% 90% at 50% 0%, #fffef8 0%, #f7f3e2 60%, #eee6cc 100%);
+    box-shadow: inset 0 0 0 1px #fffef8, inset 0 0 0 4px rgba(30,107,79,.28), inset 0 0 26px rgba(30,107,79,.10); }
+  html[data-pstyle="azhari"] .mushaf::before { border-color: rgba(30,107,79,.6); }
+  html[data-pstyle="azhari"] .mushaf::after { border-color: rgba(201,162,94,.55); }
+  html[data-pstyle="azhari"] .mushaf-band, html[data-pstyle="azhari"] .mushaf-foot { color: #1e6b4f; }
+  /* مصحف التجويد الملون: ورق أبيض نضيف يبرز الألوان */
+  html[data-pstyle="tajweed"] .stage > .mushaf { border-color: #d8c491;
+    background: linear-gradient(180deg, #ffffff, #fdfaf2); }
+  /* شكل بسيط: من غير زخرفة */
+  html[data-pstyle="simple"] .stage > .mushaf { border: 1px solid rgba(138,106,47,.25); box-shadow: none;
+    background: var(--paper, #fdf8ec); }
+  html[data-pstyle="simple"] .mushaf::before, html[data-pstyle="simple"] .mushaf::after { display: none; }
+  html[data-pstyle="simple"] .mushaf-band { border-bottom: none; }
+  html[data-pstyle="simple"] .mushaf-inner { left: 14px !important; right: 14px !important; }
+  /* وضع ليلي: ورق غامق ونص فاتح */
+  html[data-pstyle="night"] .stage > .mushaf { border-color: #7a6033;
+    background: radial-gradient(120% 90% at 50% 0%, #221d13 0%, #171310 60%, #100d0a 100%); }
+  html[data-pstyle="night"] .mushaf-inner { color: #efe6d0; }
+  html[data-pstyle="night"] .mushaf-band, html[data-pstyle="night"] .mushaf-foot { color: #c9a25e; }
+  html[data-pstyle="night"] .bism { color: #efe6d0; }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  /* البرواز يبان كامل بين الشريط العلوي وشريط التنقل، والصفحة مالئة المساحة كلها */
+  html[data-mushaf="on"] .mushaf {
+    inset: calc(var(--top-chrome, 118px) + 2px) 6px calc(var(--bot-chrome, 58px) + 2px) 6px !important;
+    width: auto !important; height: auto !important; border-radius: 8px !important;
+  }
+  html[data-mushaf="on"] .mushaf-inner {
+    top: 40px !important; bottom: 26px !important; left: 18px !important; right: 18px !important;
+  }
+  html[data-mushaf="on"] .mushaf-band { top: 12px !important; left: 18px !important; right: 18px !important; }
+}
+.pstyle-pop .ps-opts { flex-wrap: wrap; }
+.pstyle-pop .ps-opts button { flex: 1 1 30%; }
