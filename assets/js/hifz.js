@@ -256,7 +256,7 @@
       starts.push(flat.length);
       atxt(k).split(/\s+/).filter(Boolean).forEach(w => flat.push({ ai, w }));
     });
-    pgm = { page, keys, i: -1, all: false, flat, starts, ptr: -1, speech: 'off',
+    pgm = { page, keys, i: -1, all: false, flat, starts, ptr: -1, speech: 'off', miss: [],
       rec: { state: 'idle', url: null, media: null, chunks: [] } };
     render();
     startPageRec();
@@ -316,6 +316,17 @@
         }
       }
       if (hit >= 0) { pgm.ptr = hit; moved = true; }
+      else if (tok.length > 1) {
+        /* كلمة متطابقتش مع أي كلمة قريبة = تعثّر: نسجّله بمكانه */
+        const at = Math.min(pgm.flat.length - 1, Math.max(0, pgm.ptr + 1));
+        const exp = pgm.flat[at];
+        if (exp) {
+          pgm.miss = pgm.miss || [];
+          const last = pgm.miss[pgm.miss.length - 1];
+          if (!last || last.i !== at) pgm.miss.push({ i: at, said: tok, exp: normWord(exp.w), ai: exp.ai });
+          if (pgm.miss.length > 60) pgm.miss.shift();
+        }
+      }
     }
     if (moved) {
       const ai = pgm.flat[pgm.ptr].ai;
@@ -512,6 +523,13 @@
       <div class="hz-h">تسميع صفحة ${toAr(pgm.page)}</div>
       <div class="hz-prog"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div>
       <div class="hz-vad" id="hzVad">${pgm.all ? 'الصفحة ظهرت خلاص.' : (r.state === 'rec' ? 'مستني أول آية تتقرأ…' : '')}</div>
+      ${(pgm.miss && pgm.miss.length) ? `<div class="hz-miss">
+        <div class="hz-miss-h">اتعثّرت في ${toAr(pgm.miss.length)} كلمة:</div>
+        <ul>${pgm.miss.slice(-8).reverse().map(m => {
+          const k = pgm.keys[m.ai] || '';
+          return `<li>«${esc(m.exp)}»${k ? ` — ${esc(sname(+k.split(':')[0]))} ${toAr(+k.split(':')[1])}` : ''}${m.said ? ` (قلت: «${esc(m.said)}»)` : ''}</li>`;
+        }).join('')}</ul>
+      </div>` : ''}
       <div class="hz-meta">${toAr(Math.max(done, 0))} من ${toAr(total)}${curK ? ' · ' + esc(sname(+curK.split(':')[0])) + ' · الآية ' + toAr(+curK.split(':')[1]) : ''}</div>
       ${body}
       <div class="hz-row">

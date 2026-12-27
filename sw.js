@@ -11,7 +11,7 @@
 'use strict';
 
 /* رقم الإصدار يخص كاش الـshell فقط؛ كاشات البيانات والصوت والموديل ثابتة الاسم */
-const V = 'ayn-16'; /* أعلى من الحي ayn-15 عشان التحديث يوصل */
+const V = 'ayn-18'; /* أعلى من الحي ayn-15 عشان التحديث يوصل */
 const SHELL = 'shell-' + V;
 const DATA = 'data-ayn';
 const AUDIO = 'audio-v1';

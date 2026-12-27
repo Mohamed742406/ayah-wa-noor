@@ -24,7 +24,7 @@ html[data-design="1"] .mushaf::after{
   inset:5px;border:1px solid #a9853d;opacity:.5;border-radius:0;
 }
 html[data-design="1"] .mushaf-band{
-  height:34px;padding:0 26px;font-size:10.5px;color:#8a6a2f;
+  height:34px;padding:0 26px;font-size:10.5px;color:var(--gold);
   border-bottom:1px solid rgba(169,133,61,.35);
   margin:9px 9px 0;
 }
@@ -35,8 +35,8 @@ html[data-design="1"] .band-surah{
 html[data-design="1"] .mushaf-inner{top:52px;bottom:40px;left:26px;right:26px;line-height:2.05}
 html[data-design="1"] .mushaf-foot{bottom:14px;font-size:11px;color:#7a5c26;gap:10px}
 html[data-design="1"] .pg-orn{width:22px;background:rgba(169,133,61,.55)}
-html[data-design="1"] .anum{border-color:rgba(169,133,61,.6);color:#8a6a2f}
-html[data-design="1"] .hdr{color:#8a6a2f}
+html[data-design="1"] .anum{border-color:rgba(169,133,61,.6);color:var(--gold)}
+html[data-design="1"] .hdr{color:var(--gold)}
 html[data-design="1"] .wd.hl,html[data-design="1"] .anum.hl{background:rgba(169,133,61,.14);box-shadow:none}
 
 /* ---------- 2) أبيض حديث بخط كبير ---------- */

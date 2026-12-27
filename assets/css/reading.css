@@ -51,15 +51,15 @@ html[data-theme="dark"]{
 .mushaf::before{inset:4px;border:1px solid rgba(176,138,62,.38);border-radius:2px}
 .mushaf::after{inset:7px;border:1px solid rgba(176,138,62,.16);opacity:1;border-radius:1px}
 .mushaf-band{height:24px;padding:0 14px;font-size:9.5px;color:var(--ink2);letter-spacing:.02em}
-.band-surah{font-weight:600;color:#8a6a2f}
+.band-surah{font-weight:600;color:var(--gold)}
 html[data-theme="dark"] .band-surah{color:var(--gold)}
 .mushaf-inner{top:24px;bottom:22px;left:13px;right:13px;line-height:1.9}
-.mushaf-foot{bottom:1px;font-size:10px;color:#8a6a2f;font-weight:600}
+.mushaf-foot{bottom:1px;font-size:10px;color:var(--gold);font-weight:600}
 html[data-theme="dark"] .mushaf-foot{color:var(--gold)}
 .pg-orn{width:14px;background:rgba(176,138,62,.45)}
-.anum{border-color:rgba(176,138,62,.5);color:#8a6a2f}
+.anum{border-color:rgba(176,138,62,.5);color:var(--gold)}
 html[data-theme="dark"] .anum{color:var(--gold)}
-.hdr{color:#8a6a2f}
+.hdr{color:var(--gold)}
 html[data-theme="dark"] .hdr{color:var(--gold)}
 .wd.hl,.anum.hl{background:rgba(15,118,110,.13);box-shadow:0 0 0 2px rgba(15,118,110,.13)}
 

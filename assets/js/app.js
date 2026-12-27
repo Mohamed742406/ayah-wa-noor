@@ -1425,7 +1425,9 @@ async function folPlay(keyArg, host) {
     let idx = -1;
     for (let i = 0; i < n; i++) { const w = FOL.words[i]; if (t >= w.start_ms && t < w.end_ms) { idx = i; break; } }
     if (idx < 0 && n) { idx = t < FOL.words[0].start_ms ? -1 : n - 1; }
-    const mapped = (n && FOL.spans.length) ? Math.min(FOL.spans.length - 1, Math.round(idx * (FOL.spans.length - 1) / Math.max(1, n - 1))) : idx;
+    /* لو عدد كلمات التوقيت = عدد كلمات الآية، الربط مباشر (مش نسبة تقريبية)
+       وده اللي بيمنع لخبطة التظليل عند آخر الصفحة والآية اللي بتكمل في الصفحة اللي بعدها */
+    const mapped = !n ? idx : (FOL.spans.length === n ? idx : Math.min(FOL.spans.length - 1, Math.round(idx * (FOL.spans.length - 1) / Math.max(1, n - 1))));
     folPaint(idx < 0 ? -1 : mapped);
     FOL.raf = requestAnimationFrame(step);
   };

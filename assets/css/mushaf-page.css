@@ -42,7 +42,7 @@ html[data-pstyle="mushaf"] .mushaf::after{
 html[data-pstyle="mushaf"] .mushaf-band{
   display:flex;align-items:center;justify-content:space-between;
   position:absolute;top:9px;left:20px;right:20px;height:22px;padding:0;
-  font-family:'Plex Ar',sans-serif;font-size:11px;font-weight:600;color:#8a6a2f;
+  font-family:'Plex Ar',sans-serif;font-size:11px;font-weight:600;color:var(--gold);
   letter-spacing:0;word-spacing:normal;
   border-bottom:1px solid rgba(201,162,94,.42);
 }
@@ -111,7 +111,7 @@ html[data-pstyle="mushaf"] .bism{
 /* ---- أرقام الآيات في مدليات مزخرفة ---- */
 html[data-pstyle="mushaf"] .anum{
   font-size:calc(var(--qfs,19px) * 1.10);
-  color:#8a6a2f;
+  color:var(--gold);
   margin:0 .04em;
 }
 html[data-pstyle="mushaf"] .anum-g{display:inline}
@@ -121,7 +121,7 @@ html[data-pstyle="mushaf"] .anum-n{display:none}
 html[data-pstyle="mushaf"] .mushaf-foot{
   bottom:-29px;left:0;right:0;
   font-family:'Plex Ar',sans-serif;font-size:11px;font-weight:600;
-  color:#8a6a2f;letter-spacing:0;word-spacing:normal;
+  color:var(--gold);letter-spacing:0;word-spacing:normal;
 }
 html[data-pstyle="mushaf"] .mushaf-foot .pg-orn{background:rgba(138,106,47,.45)}
 
